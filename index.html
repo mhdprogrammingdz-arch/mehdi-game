@@ -609,6 +609,14 @@ input:focus,textarea:focus,select:focus{border-color:#39cf6b!important;box-shado
         <small id="profile-photo-status" role="status" style="color:#9aacc1">اختر صورة من جهازك.</small>
        </div>
       </div>
+        <div class="avatar-gender-settings" style="margin:14px 0;padding:14px;border:1px solid #20f45f55;border-radius:14px;background:#07130d">
+         <strong style="display:block;margin-bottom:9px;color:#eaffef">اختر جنس شخصيتك</strong>
+         <div class="avatar-gender-pick" style="position:static;display:flex;gap:9px;justify-content:flex-start">
+          <button type="button" data-avatar-gender="male" aria-pressed="false">♂ ذكر</button>
+          <button type="button" data-avatar-gender="female" aria-pressed="false">♀ أنثى</button>
+         </div>
+         <small id="avatar-gender-status" style="display:block;margin-top:9px;color:#9aacc1">اختر الجنس لعرض شخصيتك في اللعبة.</small>
+        </div>
         </div>
        </div>
       </section>
@@ -898,6 +906,16 @@ window.mehdiBrainCall=callBrain;
    host.innerHTML=state.gender?avatarSvg(state.gender,outfit):"<span>♙</span>";
    host.title=state.gender?"شخصيتك المختارة":"لم تختر شخصية بعد";
   }
+  document.querySelectorAll("[data-avatar-gender]").forEach(button=>button.addEventListener("click",()=>{
+   if(!activePlayer){const s=document.getElementById("avatar-gender-status");if(s)s.textContent="احفظ اسم اللاعب أولاً.";return;}
+   const gender=button.dataset.avatarGender;
+   const state=readAvatarState(activePlayer);state.gender=gender;
+   if(!writeAvatarState(activePlayer,state)){const s=document.getElementById("avatar-gender-status");if(s)s.textContent="تعذر حفظ اختيارك على هذا الجهاز.";return;}
+   document.querySelectorAll("[data-avatar-gender]").forEach(item=>{item.classList.toggle("active",item===button);item.setAttribute("aria-pressed",item===button?"true":"false")});
+   const s=document.getElementById("avatar-gender-status");if(s)s.textContent=gender==="male"?"تم اختيار شخصية الذكر وحفظها.":"تم اختيار شخصية الأنثى وحفظها.";
+   updateProfileCharacterMini();
+   window.dispatchEvent(new CustomEvent("mehdi-avatar-gender",{detail:{gender}}));
+  }));
   document.getElementById("choose-profile-photo").addEventListener("click",()=>photoInput.click());
   photoInput.addEventListener("change",()=>{
    const file=photoInput.files&&photoInput.files[0];pendingProfilePhoto=null;savePhotoButton.disabled=true;
@@ -968,7 +986,7 @@ window.mehdiBrainCall=callBrain;
  ];
  function avatarKey(player){return "mehdiAvatar:"+String(player?.nickname||"guest").trim().toLocaleLowerCase("ar");}
  function avatarRewardKey(player){return "mehdiRareRewards:"+String(player?.nickname||"guest").trim().toLocaleLowerCase("ar");}
- function readAvatarState(player){let state={gender:"male",owned:["starter"],equipped:"starter"};try{state={...state,...(JSON.parse(localStorage.getItem(avatarKey(player))||"{}")||{})}}catch(e){}state.gender="male";if(!Array.isArray(state.owned))state.owned=["starter"];if(!state.owned.includes("starter"))state.owned.unshift("starter");if(!avatarOutfits.some(x=>x.id===state.equipped)||!state.owned.includes(state.equipped))state.equipped="starter";return state;}
+ function readAvatarState(player){let state={gender:null,owned:["starter"],equipped:"starter"};try{state={...state,...(JSON.parse(localStorage.getItem(avatarKey(player))||"{}")||{})}}catch(e){}if(!["male","female"].includes(state.gender))state.gender=null;if(!Array.isArray(state.owned))state.owned=["starter"];if(!state.owned.includes("starter"))state.owned.unshift("starter");if(!avatarOutfits.some(x=>x.id===state.equipped)||!state.owned.includes(state.equipped))state.equipped="starter";return state;}
  function writeAvatarState(player,state){try{localStorage.setItem(avatarKey(player),JSON.stringify(state));if(player===activePlayer)saveCloudProfile(player);return true}catch(e){return false}}
  function avatarSvg(gender,outfit){
   const female=gender==="female",hair=female?"#24172b":"#171b20",skin="#d69a76",shirt=outfit.coat,accent=outfit.accent,pants=outfit.pants;
@@ -982,7 +1000,7 @@ window.mehdiBrainCall=callBrain;
   updateProfileCharacterMini();
   const name=document.getElementById("showcase-player-name");
   if(name)name.textContent=player.nickname||"ملف اللاعب";
-  window.dispatchEvent(new CustomEvent("mehdi-avatar-gender",{detail:{gender:"male"}}));
+  const state=readAvatarState(player);\n  window.dispatchEvent(new CustomEvent("mehdi-avatar-gender",{detail:{gender:state.gender||"male"}}));\n  document.querySelectorAll("[data-avatar-gender]").forEach(button=>{button.classList.toggle("active",button.dataset.avatarGender===state.gender);button.setAttribute("aria-pressed",button.dataset.avatarGender===state.gender?"true":"false")});
  }
  
  function showPlayer(player) {
@@ -1212,9 +1230,9 @@ window.mehdiBrainCall=callBrain;
    const danceViewer=document.getElementById("avatar-3d-viewer");
    const danceMount=document.getElementById("score-dance-mount");
    const danceStage=document.querySelector(".dance-stage");
-   const qualifies=total>0&&score>=Math.ceil(total*0.5)&&score<=total;
+   const qualifies=total>0&&score>total*0.5&&score<=total;
    danceCelebration.hidden=!qualifies;
-   if(qualifies&&danceViewer&&danceMount){danceMount.append(danceViewer);danceViewer.classList.add("active");window.dispatchEvent(new Event("resize"));}
+   if(qualifies&&danceViewer&&danceMount){const avatarState=activePlayer?readAvatarState(activePlayer):{gender:null};const chosenGender=avatarState.gender==="female"?"female":"male";danceMount.append(danceViewer);danceViewer.classList.add("active");window.dispatchEvent(new CustomEvent("mehdi-avatar-gender",{detail:{gender:chosenGender}}));window.dispatchEvent(new Event("resize"));}
 
    const rewardImage=document.getElementById("brain-reward-image");
    // Show exactly one original result image for each score range: 0–4, exactly 5, or 6–10.
