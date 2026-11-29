@@ -1464,28 +1464,26 @@ import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/exampl
    status.textContent=animations.length?'تم تحميل الشخصية الراقصة · حركة تلقائية · 170 سم':(gender==='female'?'تم تحميل الشخصية الأنثوية · 170 سم':(handFire?'تم تحميل الشخصية الذكورية · النار مرتبطة باليد · 170 سم':'تم تحميل الشخصية الذكورية · 170 سم'));
    frameModel(size);
   };
-  if(gender==='male'){
-   new GLTFLoader().load('assets/characters/vidssave_com_bilalfadili_f.glb',gltf=>{
-    if(token!==loadToken)return;
-    const dancer=gltf.scene;
-    dancer.traverse(n=>{
-     if(n.isMesh){
-      n.castShadow=true;n.receiveShadow=true;
-      if(n.material){
-       n.material.side=THREE.DoubleSide;
-       if('roughness' in n.material)n.material.roughness=Math.max(.48,n.material.roughness||.7);
-      }
+  const modelPath=gender==='male'?'assets/characters/vidssave_com_480P_github.glb':'assets/characters/vidssave_com_480P.glb';
+  new GLTFLoader().load(modelPath,gltf=>{
+   if(token!==loadToken)return;
+   const character=gltf.scene;
+   character.traverse(n=>{
+    if(n.isMesh){
+     n.castShadow=true;n.receiveShadow=true;
+     if(n.material){
+      n.material.side=THREE.DoubleSide;
+      if('roughness' in n.material)n.material.roughness=Math.max(.48,n.material.roughness||.7);
      }
-    });
-    fitModel(dancer,gltf.animations||[]);
-    status.textContent=(gltf.animations?.length?'تم تحميل مجسم الراقص الأصلي مع رقصته في خانة الذكر.':'تم تحميل مجسم الراقص في خانة الذكر، لكن لم تُعثر على حركة.');
-   },undefined,err=>{
-    if(token!==loadToken)return;loadedGender=null;console.error(err);
-    status.textContent='تعذر تحميل مجسم الراقص الأصلي.';
+    }
    });
-  }else{
-   new FBXLoader().load('assets/characters/Athletic_man_3.fbx',obj=>fitModel(obj,obj.animations||[]),undefined,err=>{if(token!==loadToken)return;loadedGender=null;console.error(err);status.textContent='تعذر تحميل نموذج الشخصية الأنثوية.';});
-  }
+   fitModel(character,gltf.animations||[]);
+   const label=gender==='male'?'الذكورية':'الأنثوية';
+   status.textContent=gltf.animations?.length?'تم تحميل الشخصية '+label+' مع الحركة المدمجة.':'تم تحميل الشخصية '+label+'.';
+  },undefined,err=>{
+   if(token!==loadToken)return;loadedGender=null;console.error(err);
+   status.textContent=gender==='male'?'تعذر تحميل نموذج الشخصية الذكورية.':'تعذر تحميل نموذج الشخصية الأنثوية.';
+  });
  }
  function frameModel(size){
   const height=size?.y||1.7,width=Math.max(size?.x||.6,size?.z||.35);
