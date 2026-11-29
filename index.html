@@ -1000,7 +1000,9 @@ window.mehdiBrainCall=callBrain;
   updateProfileCharacterMini();
   const name=document.getElementById("showcase-player-name");
   if(name)name.textContent=player.nickname||"ملف اللاعب";
-  const state=readAvatarState(player);\n  window.dispatchEvent(new CustomEvent("mehdi-avatar-gender",{detail:{gender:state.gender||"male"}}));\n  document.querySelectorAll("[data-avatar-gender]").forEach(button=>{button.classList.toggle("active",button.dataset.avatarGender===state.gender);button.setAttribute("aria-pressed",button.dataset.avatarGender===state.gender?"true":"false")});
+  const state=readAvatarState(player);
+  window.dispatchEvent(new CustomEvent("mehdi-avatar-gender",{detail:{gender:state.gender||"male"}}));
+  document.querySelectorAll("[data-avatar-gender]").forEach(button=>{button.classList.toggle("active",button.dataset.avatarGender===state.gender);button.setAttribute("aria-pressed",button.dataset.avatarGender===state.gender?"true":"false")});
  }
  
  function showPlayer(player) {
