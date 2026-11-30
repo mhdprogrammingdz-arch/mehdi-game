@@ -1369,13 +1369,13 @@ window.mehdiBrainCall=callBrain;
      if(existing) existing.score+=score;
      else uniquePlayers.set(key,{...item,nickname,score});
     });
-    const list=[...uniquePlayers.values()].sort((a,b)=>b.score-a.score);
+    const list=[...uniquePlayers.values()].sort((a,b)=>b.score-a.score).slice(0,100);
    if(!list.length) {
     rows.innerHTML='<tr><td colspan="4">لا توجد نتائج موثقة لهذه اللعبة اليوم بعد. كن أول المتصدرين!</td></tr>';
     status.textContent="متصل بقاعدة البيانات — لا توجد نتائج اليوم بعد.";
     return;
    }
-   rows.innerHTML="";
+   const fragment=document.createDocumentFragment();
    function leaderboardAvatar(nickname,state){
     if(!state||!["male","female"].includes(state.gender))return '<span class="leader-avatar-default">♙</span>';
     const outfits={starter:["#101820","#4b6657","#090d12"],forest:["#174b32","#55d98a","#101b17"],street:["#122a46","#26c6da","#091321"],violet:["#39235d","#b68cff","#151021"],chrome:["#697b8a","#e4f4ff","#202a34"],inferno:["#174b37","#b2ff63","#091a14"],royal:["#171719","#ffd36b","#08090b"],phantom:["#111b26","#ff4f85","#05080d"]};
@@ -1401,25 +1401,32 @@ window.mehdiBrainCall=callBrain;
     identity.append(playerName,avatarTag);playerCell.append(avatar,identity);tr.appendChild(playerCell);
     [categoryNames[item.category]||item.category,String(item.score)].forEach(value=>{const td=document.createElement("td");td.textContent=value;tr.appendChild(td);});
 
-   rows.appendChild(tr);
-    playerCell.setAttribute("role","button");playerCell.setAttribute("tabindex","0");playerCell.setAttribute("aria-label","عرض ملف "+(item.nickname||"اللاعب"));
-    playerCell.addEventListener("click",()=>openLeaderboardProfile(item,medal,leaderboardAvatar));
-    playerCell.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();openLeaderboardProfile(item,medal,leaderboardAvatar);}});
+   playerCell.setAttribute("role","button");playerCell.setAttribute("tabindex","0");playerCell.setAttribute("aria-label","عرض ملف "+(item.nickname||"اللاعب"));
+    playerCell.dataset.leaderIndex=String(i);
+    fragment.appendChild(tr);
    });
-   status.textContent="تم تحميل "+list.length+" نتيجة موثقة من قاعدة البيانات.";
+   rows.replaceChildren(fragment);
+   rows._leaderItems=list;
+   rows._leaderAvatar=leaderboardAvatar;
+   status.textContent="تم تحميل أفضل "+list.length+" لاعب.";
   } catch(err) {
    rows.innerHTML='<tr><td colspan="4">سجّل اسم اللاعب أولاً، أو تحقق من اتصال الموقع.</td></tr>';
    status.textContent="تعذر تحميل لوحة الصدارة: "+(err.message||"خطأ اتصال.");
   } finally {busy=false;}
  }
+ rows.addEventListener("click",event=>{const cell=event.target.closest("[data-leader-index]");if(!cell)return;const item=rows._leaderItems?.[Number(cell.dataset.leaderIndex)];if(item)openLeaderboardProfile(item,Number(cell.dataset.leaderIndex)===0?"🥇":Number(cell.dataset.leaderIndex)===1?"🥈":Number(cell.dataset.leaderIndex)===2?"🥉":String(Number(cell.dataset.leaderIndex)+1),rows._leaderAvatar);});
+ rows.addEventListener("keydown",event=>{if(event.key!=="Enter"&&event.key!==" ")return;const cell=event.target.closest("[data-leader-index]");if(!cell)return;event.preventDefault();cell.click();});
  document.querySelectorAll(".leader-tab").forEach(btn=>btn.addEventListener("click",()=>{
   selected=btn.dataset.board;
   document.querySelectorAll(".leader-tab").forEach(x=>x.classList.toggle("active",x===btn));
   loadBoard();
  }));
- window.addEventListener("mehdi-player-ready",loadBoard);
- window.addEventListener("mehdi-leaderboard-refresh",loadBoard);
- loadBoard();
+ window.addEventListener("mehdi-player-ready",()=>{if(boardVisible)loadBoard();});
+ window.addEventListener("mehdi-leaderboard-refresh",()=>{if(boardVisible)loadBoard();});
+ let boardVisible=false,boardLoaded=false;
+ const boardSection=document.getElementById("leaderboard");
+ const boardObserver=new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting)){boardVisible=true;if(!boardLoaded){boardLoaded=true;loadBoard();}}else boardVisible=false;},{rootMargin:"220px 0px"});
+ if(boardSection)boardObserver.observe(boardSection);
  const home=()=>document.getElementById("home").scrollIntoView({behavior:"smooth"});
  const back=()=>{
   const modal=document.getElementById("game-modal");
