@@ -488,7 +488,7 @@ input:focus,textarea:focus,select:focus{border-color:#39cf6b!important;box-shado
 .avatar-preview:before{content:"";position:absolute;width:210px;height:210px;border:1px solid #8ae5a344;border-radius:50%;box-shadow:0 0 40px #4ee88722,inset 0 0 35px #4ee88718}
 .avatar-preview:after{content:"";position:absolute;bottom:24px;width:150px;height:18px;border-radius:50%;background:#0008;filter:blur(9px)}
 .avatar-render{position:relative;z-index:1;width:min(220px,85%);height:285px;filter:drop-shadow(0 18px 15px #0008);animation:avatarFloat 4s ease-in-out infinite}
-.avatar-render svg{width:100%;height:100%;overflow:visible}.avatar-3d-viewer{position:absolute;inset:0;z-index:1;display:none;background:radial-gradient(ellipse at 50% 35%,#202b25,#050806 72%)}.avatar-3d-viewer.active{display:block}.avatar-3d-viewer canvas{display:block;width:100%;height:100%;touch-action:none}.avatar-3d-status{position:absolute;z-index:3;top:10px;right:10px;left:10px;text-align:center;color:#c9e8d0;font:700 10px Cairo;text-shadow:0 2px 8px #000}.avatar-3d-controls{position:absolute;z-index:4;bottom:52px;left:10px;right:10px;display:none;justify-content:center;gap:7px;pointer-events:none}.avatar-3d-viewer.active~.avatar-3d-controls{display:flex}.avatar-3d-controls button{pointer-events:auto;border:1px solid #66c98588;background:#07150ddd;color:#eaffef;border-radius:9px;padding:7px 11px;font:700 10px Cairo;cursor:pointer}.avatar-3d-hint{position:absolute;z-index:3;bottom:12px;left:0;right:0;text-align:center;color:#a8c8b2;font:10px Cairo;pointer-events:none}
+.avatar-render svg{width:100%;height:100%;overflow:visible}.avatar-3d-viewer{position:absolute;inset:0;z-index:1;display:none;background:radial-gradient(ellipse at 50% 35%,#202b25,#050806 72%)}.avatar-3d-viewer.active{display:block} .avatar-3d-viewer canvas{display:block;width:100%;height:100%;touch-action:auto;pointer-events:none}.avatar-3d-status{position:absolute;z-index:3;top:10px;right:10px;left:10px;text-align:center;color:#c9e8d0;font:700 10px Cairo;text-shadow:0 2px 8px #000}.avatar-3d-controls{position:absolute;z-index:4;bottom:52px;left:10px;right:10px;display:none;justify-content:center;gap:7px;pointer-events:none}.avatar-3d-viewer.active~.avatar-3d-controls{display:flex}.avatar-3d-controls button{pointer-events:auto;border:1px solid #66c98588;background:#07150ddd;color:#eaffef;border-radius:9px;padding:7px 11px;font:700 10px Cairo;cursor:pointer}.avatar-3d-hint{position:absolute;z-index:3;bottom:12px;left:0;right:0;text-align:center;color:#a8c8b2;font:10px Cairo;pointer-events:none}
 @keyframes avatarFloat{50%{transform:translateY(-7px)}}
 .avatar-gender-pick{position:absolute;z-index:2;inset:auto 10px 10px;display:flex;gap:7px;justify-content:center}
 .avatar-gender-pick button,.avatar-action{border:1px solid #4b8b61;border-radius:9px;background:#07170f;color:#dfffea;padding:8px 12px;font:800 11px Cairo;cursor:pointer}
@@ -955,7 +955,7 @@ window.mehdiBrainCall=callBrain;
    }catch(error){photoStatus.textContent="تعذر حفظ الصورة: "+(error.message||"خطأ غير معروف");savePhotoButton.disabled=false;}
   });
  const profilePage=document.getElementById("player-profile-page");
- const openOwnProfile=()=>{if(activePlayer){profilePage.hidden=false;document.body.style.overflow="hidden";}};
+ const openOwnProfile=()=>{if(activePlayer){profilePage.hidden=false;document.body.style.overflow="hidden";const state=readAvatarState(activePlayer);const gender=state.gender==="female"?"female":"male";window.dispatchEvent(new CustomEvent("mehdi-avatar-gender",{detail:{gender}}));const equipped=avatarOutfits.find(x=>x.id===state.equipped)||avatarOutfits[0];window.dispatchEvent(new CustomEvent("mehdi-avatar-skin",{detail:{coat:equipped.coat,accent:equipped.accent,pants:equipped.pants,glow:equipped.glow,rarity:equipped.rarity,name:equipped.name}}));requestAnimationFrame(()=>window.dispatchEvent(new Event("resize")));}};
  document.getElementById("open-player-profile").addEventListener("click",openOwnProfile);
  const mobileProfileButton=document.getElementById("open-player-profile-mobile");
  mobileProfileButton.addEventListener("click",()=>{document.getElementById("site-nav").classList.remove("open");document.getElementById("menu-toggle").setAttribute("aria-expanded","false");openOwnProfile();});
@@ -1596,15 +1596,15 @@ window.mehdiBrainCall=callBrain;
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { FBXLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/FBXLoader.js';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
-import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+
 (()=>{
  const host=document.getElementById('avatar-3d-viewer');if(!host)return;const status=document.getElementById('avatar-3d-status');if(status)status.hidden=true;
  const scene=new THREE.Scene();scene.background=new THREE.Color(0x050806);const camera=new THREE.PerspectiveCamera(34,1,.01,100);camera.position.set(0,1.05,3.8);
  const renderer=new THREE.WebGLRenderer({antialias:false,alpha:false,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.25));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;host.appendChild(renderer.domElement);
- const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.06;controls.target.set(0,.85,0);controls.minDistance=1.5;controls.maxDistance=7;controls.maxPolarAngle=Math.PI*.92;
+
  scene.add(new THREE.HemisphereLight(0xcfffe0,0x171d19,2.1));const key=new THREE.DirectionalLight(0xffffff,3.1);key.position.set(3,5,4);scene.add(key);const rim=new THREE.DirectionalLight(0x42ff82,2.4);rim.position.set(-3,2,-3);scene.add(rim);
  const floor=new THREE.Mesh(new THREE.CircleGeometry(1.55,64),new THREE.MeshBasicMaterial({color:0x102219,transparent:true,opacity:.7}));floor.rotation.x=-Math.PI/2;floor.position.y=.008;scene.add(floor);const ring=new THREE.Mesh(new THREE.TorusGeometry(1.22,.008,8,90),new THREE.MeshBasicMaterial({color:0x38d875,transparent:true,opacity:.45}));ring.rotation.x=Math.PI/2;ring.position.y=.015;scene.add(ring);
- let model=null,fire=null,mixer=null,autoSpin=false,loadedGender=null,loadToken=0,retarget=null,retargetExpected=false;
+ let model=null,fire=null,mixer=null,loadedGender=null,loadToken=0,retarget=null,retargetExpected=false;
  let activeSkin={coat:"#101820",accent:"#4b6657",pants:"#090d12",glow:"#75d69a",rarity:"أساسي",name:"الأسود الكلاسيكي"},skinLight=null;
  function applySkinToModel(){
   ring.material.color.set(activeSkin.glow||activeSkin.accent||"#38d875");
@@ -1719,14 +1719,12 @@ import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/exampl
   const height=size?.y||1.7,width=Math.max(size?.x||.6,size?.z||.35);
   const vfov=THREE.MathUtils.degToRad(camera.fov),hfov=2*Math.atan(Math.tan(vfov/2)*Math.max(.1,camera.aspect));
   const distance=Math.max(height/(2*Math.tan(vfov/2)),width/(2*Math.tan(hfov/2)))*1.45;
-  controls.target.set(0,height*.5,0);
   camera.position.set(0,height*.5+height*.035,distance);
+  camera.lookAt(0,height*.5,0);
   camera.near=.01;camera.far=100;camera.updateProjectionMatrix();
-  controls.minDistance=Math.max(.8,distance*.55);controls.maxDistance=Math.max(8,distance*2.5);
-  controls.update();
  }
  function resize(){const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();if(model){const b=new THREE.Box3().setFromObject(model),s=b.getSize(new THREE.Vector3());frameModel(s);}}const ro=new ResizeObserver(resize);ro.observe(host);resize();
- document.getElementById('avatar-3d-reset')?.addEventListener('click',()=>{if(model){const b=new THREE.Box3().setFromObject(model);frameModel(b.getSize(new THREE.Vector3()));}else{camera.position.set(0,1.05,3.8);controls.target.set(0,.85,0);} });document.getElementById('avatar-3d-spin')?.addEventListener('click',e=>{autoSpin=!autoSpin;e.currentTarget.textContent='تدوير تلقائي: '+(autoSpin?'تشغيل':'إيقاف');});
+
  window.addEventListener('mehdi-avatar-gender',e=>{if(['male','female'].includes(e.detail?.gender)){loadModel(e.detail.gender);resize();}});
  const clock=new THREE.Clock();let frameRequest=0,stageVisible=false;
  function animate(){if(!stageVisible||document.hidden){frameRequest=0;return;}frameRequest=requestAnimationFrame(animate);const delta=clock.getDelta(),t=clock.elapsedTime;if(mixer)mixer.update(delta);if(retarget){
@@ -1741,7 +1739,7 @@ import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/exampl
    if(p.source.name==='pelvis'){retarget.tempVector.copy(p.source.position).sub(p.sourceRestPosition).multiplyScalar(retarget.translationScale);p.target.position.copy(p.targetRestPosition).add(retarget.tempVector);}
    model.updateMatrixWorld(true);
   }
- }if(autoSpin&&model)model.rotation.y+=.006;if(fire){const f=fire.group;f.rotation.y=Math.sin(t*2.2)*.16;f.rotation.z=Math.sin(t*3.7)*.09;f.scale.setScalar(fire.attached?1/Math.max(.0001,model.scale.x):1);fire.inner.scale.set(1+.12*Math.sin(t*17),1+.18*Math.sin(t*13),1+.12*Math.sin(t*17));fire.outer.scale.set(1+.16*Math.sin(t*11+1),1+.12*Math.sin(t*15),1+.16*Math.sin(t*11+1));fire.core.scale.setScalar(1+.1*Math.sin(t*19));fire.glow.intensity=3+1.1*Math.sin(t*14);fire.sparks.forEach(p=>{const q=p.userData,v=t*q.speed+q.phase;p.position.set(Math.sin(v)*q.spread,.08+(v%(Math.PI*2))/(Math.PI*2)*.23,Math.cos(v)*q.spread);p.material.opacity=.35+.65*Math.abs(Math.sin(v*1.7));});}controls.update();renderer.render(scene,camera);}
+ }if(fire){const f=fire.group;f.rotation.y=Math.sin(t*2.2)*.16;f.rotation.z=Math.sin(t*3.7)*.09;f.scale.setScalar(fire.attached?1/Math.max(.0001,model.scale.x):1);fire.inner.scale.set(1+.12*Math.sin(t*17),1+.18*Math.sin(t*13),1+.12*Math.sin(t*17));fire.outer.scale.set(1+.16*Math.sin(t*11+1),1+.12*Math.sin(t*15),1+.16*Math.sin(t*11+1));fire.core.scale.setScalar(1+.1*Math.sin(t*19));fire.glow.intensity=3+1.1*Math.sin(t*14);fire.sparks.forEach(p=>{const q=p.userData,v=t*q.speed+q.phase;p.position.set(Math.sin(v)*q.spread,.08+(v%(Math.PI*2))/(Math.PI*2)*.23,Math.cos(v)*q.spread);p.material.opacity=.35+.65*Math.abs(Math.sin(v*1.7));});}renderer.render(scene,camera);}
  const stageObserver=new IntersectionObserver(entries=>{stageVisible=!!entries[0]?.isIntersecting;if(stageVisible&&!document.hidden&&!frameRequest){clock.getDelta();animate();}else if(!stageVisible&&frameRequest){cancelAnimationFrame(frameRequest);frameRequest=0;}},{threshold:0.01});stageObserver.observe(host);
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&frameRequest){cancelAnimationFrame(frameRequest);frameRequest=0;}else if(!document.hidden&&stageVisible&&!frameRequest){clock.getDelta();animate();}});
 })();
