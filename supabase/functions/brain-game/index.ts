@@ -197,17 +197,19 @@ Deno.serve(async (req) => {
         if (page.length < pageSize) break;
       }
 
-      const grouped = new Map<string, { nickname: string; avatar_url: string | null; category: string; score: number; rounds: number; played_on: string }>();
+      const grouped = new Map<string, { nickname: string; avatar_url: string | null; category: string; score: number; rounds: number; wins: number; played_on: string }>();
       for (const row of allScores) {
         const nickname = String(row.brain_players?.nickname ?? 'لاعب').trim().replace(/\s+/g, ' ');
         const avatarUrl = row.brain_players?.avatar_url ? String(row.brain_players.avatar_url) : null;
         const key = String(row.player_id);
         const existing = grouped.get(key);
+        const roundScore = Number(row.score) || 0;
         if (existing) {
-          existing.score += Number(row.score) || 0;
+          existing.score += roundScore;
           existing.rounds += 1;
+          if (roundScore > 5) existing.wins += 1;
         } else {
-          grouped.set(key, { nickname, avatar_url: avatarUrl, category: 'all', score: Number(row.score) || 0, rounds: 1, played_on: row.played_on });
+          grouped.set(key, { nickname, avatar_url: avatarUrl, category: 'all', score: roundScore, rounds: 1, wins: roundScore > 5 ? 1 : 0, played_on: row.played_on });
         }
       }
       const results = [...grouped.entries()]
