@@ -1596,8 +1596,8 @@ import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/exampl
    const centerY=bounds?((bounds.min.y+bounds.max.y)/2):0;
    const label=meshName+" "+original.map(m=>m?.name||"").join(" ");
    const namedClothing=clothing.test(label);
-   const torsoRegion=centerY>.48&&centerY<1.34;
-   const legRegion=centerY>.12&&centerY<.83;
+   const torsoRegion=centerY>.72&&centerY<1.22;
+   const legRegion=centerY>.12&&centerY<=.72;
    const next=original.map(mat=>{
     if(!mat?.color)return mat;
     const clone=mat.clone();
