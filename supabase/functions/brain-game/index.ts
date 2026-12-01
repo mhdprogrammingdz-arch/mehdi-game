@@ -207,9 +207,9 @@ Deno.serve(async (req) => {
         if (existing) {
           existing.score += roundScore;
           existing.rounds += 1;
-          if (roundScore > 5) existing.wins += 1;
+          if (roundScore >= 5) existing.wins += 1;
         } else {
-          grouped.set(key, { nickname, avatar_url: avatarUrl, category: 'all', score: roundScore, rounds: 1, wins: roundScore > 5 ? 1 : 0, played_on: row.played_on });
+          grouped.set(key, { nickname, avatar_url: avatarUrl, category: 'all', score: roundScore, rounds: 1, wins: roundScore >= 5 ? 1 : 0, played_on: row.played_on });
         }
       }
       const results = [...grouped.entries()]
