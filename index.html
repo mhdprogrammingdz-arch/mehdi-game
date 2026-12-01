@@ -504,6 +504,7 @@ input:focus,textarea:focus,select:focus{border-color:#39cf6b!important;box-shado
 .avatar-feedback{min-height:20px;margin:9px 0 0;color:#9decb2;font-size:10px;text-align:center}
 @media(max-width:650px){.avatar-layout{grid-template-columns:1fr}.avatar-preview{min-height:300px}.avatar-render{height:265px}.avatar-items{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+.skins-store{margin-top:18px;padding:17px;border:1px solid #347b4d;border-radius:18px;background:linear-gradient(145deg,#10291a,#08111b)}.skins-store-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.skins-store-head h3{margin:3px 0;color:#effff2}.skins-store-head small{color:#78d995;font:700 10px 'Space Grotesk'}.skins-store-head p{margin:0;color:#9db5a4;font-size:10px}.skins-store-head>strong{color:#ffe09a;border:1px solid #b68d3d66;background:#251d0d;padding:9px 13px;border-radius:20px;white-space:nowrap}.skins-gender-tabs{display:flex;gap:8px;margin:16px 0}.skins-gender-tabs button{flex:1;padding:10px;border:1px solid #376c49;border-radius:10px;background:#0a1b11;color:#dfffea;font:800 11px Cairo;cursor:pointer}.skins-gender-tabs button.active{background:linear-gradient(120deg,#20f45f,#138b43);color:#03150a}.skins-store-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.skin-card{padding:12px;border:1px solid #34543e;border-radius:13px;background:linear-gradient(145deg,#10251a,#0a111b);text-align:center}.skin-card[data-rarity="مميز"]{border-color:#428eae}.skin-card[data-rarity="ملحمي"]{border-color:#9364c4;background:linear-gradient(145deg,#211631,#0b1420)}.skin-card[data-rarity="أسطوري"]{border-color:#d4ad50;background:linear-gradient(145deg,#30230e,#11170f);box-shadow:inset 0 0 22px #e7bd4a18}.skin-card-preview{height:115px;display:grid;place-items:center;border-radius:10px;background:radial-gradient(circle,#254a32,#08110d 70%);margin-bottom:9px}.skin-card-preview svg{height:110px;width:76px}.skin-card strong{display:block;color:#effff2;font-size:11px}.skin-card small{display:block;color:#a5baa9;font-size:9px;margin:4px 0}.skin-card .skin-price{color:#ffdc86;font-size:10px;font-weight:900}.skin-card button{width:100%;margin-top:8px;border:1px solid #4a8e5d;border-radius:8px;background:#102b1b;color:#d9ffe2;padding:8px;font:800 10px Cairo;cursor:pointer}.skin-card[data-rarity="أسطوري"] button{background:linear-gradient(120deg,#e9c66c,#93651b);color:#201606;border-color:#d5ae54}.skin-card button:disabled{opacity:.5;cursor:default}.skins-store-status{min-height:20px;text-align:center;color:#9decb2;font-size:10px}@media(max-width:650px){.skins-store-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.player-profile-page-nav{flex-wrap:wrap}} 
 .leader-player-cell{display:flex!important;align-items:center;gap:10px;min-width:150px}
 .leader-avatar-mini{width:43px;height:48px;flex:0 0 43px;display:grid;place-items:center;border-radius:12px;border:1px solid #34764a;background:radial-gradient(circle at 50% 25%,#205b35,#08150d 72%);overflow:hidden;box-shadow:0 0 13px #2ddc6920}
 .leader-avatar-mini svg{width:39px;height:46px;display:block}
@@ -597,7 +598,7 @@ input:focus,textarea:focus,select:focus{border-color:#39cf6b!important;box-shado
 
 <section class="player-profile-page" id="player-profile-page" hidden>
  <div class="player-profile-page-inner">
-  <div class="player-profile-page-nav"><button class="btn profile-back-btn" id="close-player-profile" type="button">← العودة إلى اللعبة</button><span>MEHDI PLAYER SPACE</span></div>
+  <div class="player-profile-page-nav"><button class="btn profile-back-btn" id="close-player-profile" type="button">← العودة إلى اللعبة</button><span>MEHDI PLAYER SPACE</span><button class="btn" id="open-skins-store" type="button">🛍️ متجر السكنات</button></div>
       <section class="player-showcase" id="avatar-studio" aria-label="عرض رقصة اللاعب وملفه الشخصي">
        <div class="player-showcase-head"><div><small>MEHDI PLAYER SPACE</small><h3>مساحة اللاعب</h3><p>شخصيتك تعرض الرقصة هنا، وصورتك الشخصية تظهر في لوحة الصدارة.</p></div><span class="player-showcase-live">● مباشر</span></div>
        <div class="player-showcase-grid">
@@ -619,6 +620,11 @@ input:focus,textarea:focus,select:focus{border-color:#39cf6b!important;box-shado
          </div>
          <small id="avatar-gender-status" style="display:block;margin-top:9px;color:#9aacc1">اختر الجنس لعرض شخصيتك في اللعبة.</small>
         </div>
+        <section class="skins-store" id="skins-store" hidden>
+         <div class="skins-store-head"><div><small>MEHDI SKIN MARKET</small><h3>متجر السكنات</h3><p>سكنات مصممة لكل شخصية — من الأساسي حتى الأسطوري.</p></div><strong id="skin-gem-wallet">💎 0</strong></div>
+         <div class="skins-gender-tabs"><button type="button" data-skin-gender="male">♂ سكنات الذكور</button><button type="button" data-skin-gender="female">♀ سكنات الإناث</button></div>
+         <div class="skins-store-grid" id="skins-store-grid"></div><p class="skins-store-status" id="skins-store-status" aria-live="polite"></p>
+        </section>
         </div>
        </div>
       </section>
@@ -995,6 +1001,55 @@ window.mehdiBrainCall=callBrain;
   const hairShape=female?'<path d="M52 76 Q42 24 83 19 Q127 17 127 70 L133 150 Q121 164 112 128 L108 77 Q88 98 65 79 L61 143 Q45 157 39 132Z" fill="'+hair+'"/>':'<path d="M48 76 Q44 24 88 19 Q127 20 128 72 L112 58 Q88 46 63 62Z" fill="'+hair+'"/>';
   return '<svg viewBox="0 0 180 270" role="img" aria-label="شخصية '+(female?"أنثى":"ذكر")+' ثلاثية الأبعاد"><defs><linearGradient id="skinGrad" x2="1" y2="1"><stop stop-color="#f4c4a1"/><stop offset="1" stop-color="'+skin+'"/></linearGradient><linearGradient id="clothGrad" x2="1" y2="1"><stop stop-color="'+accent+'"/><stop offset=".45" stop-color="'+shirt+'"/><stop offset="1" stop-color="#080d12"/></linearGradient><linearGradient id="legGrad" x2="1" y2="0"><stop stop-color="'+pants+'"/><stop offset="1" stop-color="#303b42"/></linearGradient><filter id="avatarShadow"><feGaussianBlur stdDeviation="3"/></filter></defs><ellipse cx="90" cy="258" rx="47" ry="7" fill="#000" opacity=".5" filter="url(#avatarShadow)"/><path d="M63 176 L57 239 Q70 249 83 241 L90 190 L98 241 Q113 249 125 239 L116 176Z" fill="url(#legGrad)" stroke="#53606a" stroke-width="1.5"/><path d="M57 235 Q49 246 50 253 Q67 260 85 253 L84 243Z M99 243 L98 253 Q116 260 133 253 Q132 245 125 235Z" fill="#080b10" stroke="'+accent+'" stroke-width="1.5"/><path d="M53 113 Q39 116 34 147 L25 190 Q31 199 41 195 L63 154 L66 190 L115 190 L119 154 L140 195 Q151 198 156 189 L145 145 Q139 116 119 113Z" fill="url(#clothGrad)" stroke="'+accent+'" stroke-width="1.5"/><path d="M76 109 L75 128 Q90 140 105 128 L103 109Z" fill="url(#skinGrad)"/><path d="M66 69 Q66 35 90 35 Q116 35 116 69 L113 102 Q108 119 90 121 Q71 118 66 101Z" fill="url(#skinGrad)" stroke="#9b644e" stroke-width="1"/>'+hairShape+'<path d="M69 83 Q77 77 84 83 M97 83 Q105 77 112 83" fill="none" stroke="#38251f" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="78" cy="91" rx="3.2" ry="4" fill="#17191d"/><ellipse cx="103" cy="91" rx="3.2" ry="4" fill="#17191d"/><path d="M86 105 Q91 109 97 104" fill="none" stroke="#8e5147" stroke-width="2" stroke-linecap="round"/><path d="M74 139 L90 151 L106 139 L113 185 L67 185Z" fill="'+shirt+'" opacity=".85"/><path d="M90 151 L90 187" stroke="'+accent+'" stroke-width="2"/><path d="M79 154 L90 163 L101 154" fill="none" stroke="'+accent+'" stroke-width="2"/><circle cx="90" cy="174" r="3" fill="'+accent+'"/><path d="M52 119 Q42 139 35 181 M128 119 Q138 139 145 181" fill="none" stroke="#ffffff" stroke-opacity=".13" stroke-width="5" stroke-linecap="round"/><path d="M68 40 Q89 18 113 43" fill="none" stroke="'+accent+'" stroke-opacity=".45" stroke-width="2"/></svg>';
  }
+ const premiumSkins=[
+  {id:"m_scout",gender:"male",name:"كشاف الظلال",rarity:"عادي",price:80,coat:"#234c3c",accent:"#8ce7a4",pants:"#101b19",glow:"#8ce7a4"},
+  {id:"m_neon",gender:"male",name:"نيون المقاتل",rarity:"مميز",price:220,coat:"#123b58",accent:"#39e5ff",pants:"#071522",glow:"#39e5ff"},
+  {id:"m_assassin",gender:"male",name:"القاتل المقنّع",rarity:"ملحمي",price:650,coat:"#39204e",accent:"#c68bff",pants:"#100b1a",glow:"#c68bff"},
+  {id:"m_titan",gender:"male",name:"تيتان الحديد",rarity:"أسطوري",price:1500,coat:"#333d49",accent:"#ffd36b",pants:"#090d13",glow:"#ffd36b"},
+  {id:"f_scout",gender:"female",name:"حارسة الغابة",rarity:"عادي",price:80,coat:"#28563b",accent:"#a1f4ad",pants:"#101b19",glow:"#a1f4ad"},
+  {id:"f_neon",gender:"female",name:"نجمة النيون",rarity:"مميز",price:220,coat:"#3c235c",accent:"#ff75d8",pants:"#160d24",glow:"#ff75d8"},
+  {id:"f_phantom",gender:"female",name:"فانتوم الليل",rarity:"ملحمي",price:650,coat:"#273d60",accent:"#7ad7ff",pants:"#090f1c",glow:"#7ad7ff"},
+  {id:"f_empress",gender:"female",name:"الإمبراطورة الذهبية",rarity:"أسطوري",price:1500,coat:"#5b3020",accent:"#ffe18a",pants:"#17100c",glow:"#ffe18a"}
+ ];
+ avatarOutfits.push(...premiumSkins);
+ function renderSkinsStore(gender){
+  if(!activePlayer)return;
+  const state=readAvatarState(activePlayer),grid=document.getElementById("skins-store-grid");
+  const rewardKey=avatarRewardKey(activePlayer);let rewards={gems:0,pending:[],claimed:[]};
+  try{rewards=JSON.parse(localStorage.getItem(rewardKey)||"null")||rewards}catch(e){}
+  const gems=Math.max(0,Number(rewards.gems)||0);
+  document.getElementById("skin-gem-wallet").textContent="💎 "+gems.toLocaleString("ar");
+  document.querySelectorAll("[data-skin-gender]").forEach(b=>b.classList.toggle("active",b.dataset.skinGender===gender));
+  grid.replaceChildren();
+  premiumSkins.filter(x=>x.gender===gender).forEach(skin=>{
+   const card=document.createElement("article");card.className="skin-card";card.dataset.rarity=skin.rarity;
+   const preview=document.createElement("div");preview.className="skin-card-preview";preview.innerHTML=avatarSvg(gender,skin);
+   const title=document.createElement("strong");title.textContent=skin.name;
+   const rarity=document.createElement("small");rarity.textContent="الندرة: "+skin.rarity;
+   const price=document.createElement("div");price.className="skin-price";price.textContent=skin.price?skin.price.toLocaleString("ar")+" 💎":"مجاني";
+   const button=document.createElement("button");const owned=state.owned.includes(skin.id);
+   button.textContent=state.equipped===skin.id?"مُجهّز ✓":owned?"تجهيز السكن": "شراء السكن";
+   button.disabled=state.equipped===skin.id||(!owned&&gems<skin.price);
+   button.addEventListener("click",()=>{
+    const latest=readAvatarState(activePlayer);
+    let wallet={gems:0,pending:[],claimed:[]};try{wallet=JSON.parse(localStorage.getItem(rewardKey)||"null")||wallet}catch(e){}
+    if(!latest.owned.includes(skin.id)){
+     if((Number(wallet.gems)||0)<skin.price){document.getElementById("skins-store-status").textContent="جواهرك غير كافية لشراء هذا السكن.";return;}
+     wallet.gems-=skin.price;latest.owned.push(skin.id);try{localStorage.setItem(rewardKey,JSON.stringify(wallet))}catch(e){}
+    }
+    latest.gender=gender;latest.equipped=skin.id;writeAvatarState(activePlayer,latest);
+    document.getElementById("skins-store-status").textContent="تم تجهيز "+skin.name+" بنجاح!";
+    renderAvatarShop(activePlayer);renderSkinsStore(gender);
+   });
+   card.append(preview,title,rarity,price,button);grid.append(card);
+  });
+ }
+ document.getElementById("open-skins-store")?.addEventListener("click",()=>{
+  if(!activePlayer){return;}
+  const panel=document.getElementById("skins-store");panel.hidden=!panel.hidden;
+  if(!panel.hidden){const g=readAvatarState(activePlayer).gender||"male";renderSkinsStore(g);panel.scrollIntoView({behavior:"smooth",block:"start"});}
+ });
+ document.querySelectorAll("[data-skin-gender]").forEach(b=>b.addEventListener("click",()=>renderSkinsStore(b.dataset.skinGender)));
  function renderAvatarShop(player){
   if(!player)return;
   const render=document.getElementById("avatar-render");
