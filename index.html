@@ -1607,10 +1607,10 @@ import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/exampl
     const matLabel=(clone.name||"")+" "+meshName;
     const named=clothing.test(matLabel);
     const isLeg=legs.test(matLabel);
-    const positional=!namedClothing&&!named&&!skinLike(base)&&((torsoRegion&&base.getHex()!==0x000000)||legRegion);
+    const positional=!namedClothing&&!named&&!skinLike(base)&&(torsoRegion||legRegion);
     if(!named&&!namedClothing&&!positional)return clone;
     const target=(isLeg||(!named&&!namedClothing&&legRegion))?activeSkin.pants:/(trim|badge|detail|stripe|accessory)/i.test(matLabel)?activeSkin.accent:activeSkin.coat;
-    clone.color.copy(base).lerp(new THREE.Color(target),named||namedClothing?.78:.58);
+    clone.color.copy(base).lerp(new THREE.Color(target),(named||namedClothing)?0.78:0.58);
     if(clone.emissive){clone.emissive.set(activeSkin.accent||target);clone.emissiveIntensity=activeSkin.rarity==="أسطوري"?.11:.035;}
     if(named||namedClothing)matchedByName++;else matchedByPosition++;
     changed++;
