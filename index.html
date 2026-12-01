@@ -942,7 +942,7 @@ window.mehdiBrainCall=callBrain;
     activePlayer=saved.player||{...activePlayer,avatar_url:publicUrl};
     setProfilePhoto(activePlayer.avatar_url);pendingProfilePhoto=null;photoInput.value="";
     photoStatus.textContent="تم حفظ صورتك بنجاح، وستظهر للجميع في لوحة الصدارة.";
-    window.dispatchEvent(new Event("mehdi-leaderboard-refresh"));
+    window.dispatchEvent(new CustomEvent("mehdi-leaderboard-refresh",{detail:{nickname:activePlayer?.nickname||""}}));
    }catch(error){photoStatus.textContent="تعذر حفظ الصورة: "+(error.message||"خطأ غير معروف");savePhotoButton.disabled=false;}
   });
  const profilePage=document.getElementById("player-profile-page");
@@ -1434,7 +1434,25 @@ window.mehdiBrainCall=callBrain;
   loadBoard();
  }));
  window.addEventListener("mehdi-player-ready",()=>{if(boardVisible)loadBoard();});
- window.addEventListener("mehdi-leaderboard-refresh",()=>{if(boardVisible)loadBoard();});
+ window.addEventListener("mehdi-leaderboard-refresh",async(event)=>{
+  if(boardVisible)loadBoard();
+  const nickname=String(event.detail?.nickname||"").trim();
+  if(!nickname||typeof window.mehdiBrainCall!=="function")return;
+  let panel=document.getElementById("round-standing-summary");
+  const resultText=document.getElementById("brain-result-text");
+  if(!panel&&resultText){panel=document.createElement("div");panel.id="round-standing-summary";panel.style.cssText="margin:16px auto;padding:14px 16px;max-width:520px;border:1px solid #39d66e66;border-radius:14px;background:#0d1b12;color:#eaffef;text-align:center;line-height:1.9;font-weight:700";resultText.insertAdjacentElement("afterend",panel);}
+  if(!panel)return;
+  panel.textContent="جارٍ تحديث ترتيبك ونقاطك…";
+  try{
+   const data=await window.mehdiBrainCall("leaderboard");
+   const list=Array.isArray(data.results)?data.results:[];
+   const key=nickname.normalize("NFKC").toLocaleLowerCase("ar");
+   const index=list.findIndex(item=>String(item.nickname||"").trim().replace(/\\s+/g," ").normalize("NFKC").toLocaleLowerCase("ar")===key);
+   if(index<0){panel.textContent="تم تسجيل جولتك بنجاح · ترتيبك الحالي خارج أفضل 100 لاعب.";return;}
+   const player=list[index];
+   panel.textContent="🏆 ترتيبك العام: "+(index+1).toLocaleString("ar")+" · ⭐ مجموع نقاطك: "+(Number(player.score)||0).toLocaleString("ar")+" · 🎯 الجولات: "+(Number(player.rounds)||0).toLocaleString("ar")+" · 💚 الجولات الناجحة: "+(Number(player.wins)||0).toLocaleString("ar");
+  }catch(error){panel.textContent="تم تسجيل النتيجة. تعذر تحديث الترتيب الآن؛ افتح لوحة الصدارة للمحاولة مجدداً.";}
+ });
  let boardVisible=false,boardLoaded=false;
  const boardSection=document.getElementById("leaderboard");
  const boardObserver=new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting)){boardVisible=true;if(!boardLoaded){boardLoaded=true;loadBoard();}}else boardVisible=false;},{rootMargin:"220px 0px"});
