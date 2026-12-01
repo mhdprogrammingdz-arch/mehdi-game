@@ -923,6 +923,7 @@ window.mehdiBrainCall=callBrain;
    const s=document.getElementById("avatar-gender-status");if(s)s.textContent=gender==="male"?"تم اختيار شخصية الذكر وحفظها.":"تم اختيار شخصية الأنثى وحفظها.";
    updateProfileCharacterMini();
    window.dispatchEvent(new CustomEvent("mehdi-avatar-gender",{detail:{gender}}));
+   const equipped=avatarOutfits.find(x=>x.id===state.equipped)||avatarOutfits[0];window.dispatchEvent(new CustomEvent("mehdi-avatar-skin",{detail:{coat:equipped.coat,accent:equipped.accent,pants:equipped.pants,glow:equipped.glow,rarity:equipped.rarity,name:equipped.name}}));
   }));
   document.getElementById("choose-profile-photo").addEventListener("click",()=>photoInput.click());
   photoInput.addEventListener("change",()=>{
@@ -1059,6 +1060,7 @@ window.mehdiBrainCall=callBrain;
   if(name)name.textContent=player.nickname||"ملف اللاعب";
   const state=readAvatarState(player);
   window.dispatchEvent(new CustomEvent("mehdi-avatar-gender",{detail:{gender:state.gender||"male"}}));
+  const equipped=avatarOutfits.find(x=>x.id===state.equipped)||avatarOutfits[0];window.dispatchEvent(new CustomEvent("mehdi-avatar-skin",{detail:{coat:equipped.coat,accent:equipped.accent,pants:equipped.pants,glow:equipped.glow,rarity:equipped.rarity,name:equipped.name}}));
   document.querySelectorAll("[data-avatar-gender]").forEach(button=>{button.classList.toggle("active",button.dataset.avatarGender===state.gender);button.setAttribute("aria-pressed",button.dataset.avatarGender===state.gender?"true":"false")});
  }
  
@@ -1558,6 +1560,34 @@ import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/exampl
  scene.add(new THREE.HemisphereLight(0xcfffe0,0x171d19,2.1));const key=new THREE.DirectionalLight(0xffffff,3.1);key.position.set(3,5,4);scene.add(key);const rim=new THREE.DirectionalLight(0x42ff82,2.4);rim.position.set(-3,2,-3);scene.add(rim);
  const floor=new THREE.Mesh(new THREE.CircleGeometry(1.55,64),new THREE.MeshBasicMaterial({color:0x102219,transparent:true,opacity:.7}));floor.rotation.x=-Math.PI/2;floor.position.y=.008;scene.add(floor);const ring=new THREE.Mesh(new THREE.TorusGeometry(1.22,.008,8,90),new THREE.MeshBasicMaterial({color:0x38d875,transparent:true,opacity:.45}));ring.rotation.x=Math.PI/2;ring.position.y=.015;scene.add(ring);
  let model=null,fire=null,mixer=null,autoSpin=false,loadedGender=null,loadToken=0,retarget=null,retargetExpected=false;
+ let activeSkin={coat:"#101820",accent:"#4b6657",pants:"#090d12",glow:"#75d69a",rarity:"أساسي",name:"الأسود الكلاسيكي"},skinLight=null;
+ function applySkinToModel(){
+  ring.material.color.set(activeSkin.glow||activeSkin.accent||"#38d875");
+  if(skinLight){scene.remove(skinLight);skinLight=null;}
+  if(!model)return;
+  const light=new THREE.PointLight(activeSkin.glow||activeSkin.accent||0x55dd88,activeSkin.rarity==="أسطوري"?2.1:1.1,2.8);
+  light.position.set(0,1.05,.35);model.add(light);skinLight=light;
+  let changed=0;
+  const clothing=/(shirt|jacket|coat|hoodie|top|torso|chest|clothes|outfit|jersey|sweater|pants|trouser|legging|shorts|uniform|vest)/i;
+  model.traverse(node=>{
+   if(!node.isMesh||!node.material)return;
+   const label=(node.name||"")+" "+(Array.isArray(node.material)?node.material.map(m=>m.name||"").join(" "):(node.material.name||""));
+   if(!clothing.test(label))return;
+   const mats=Array.isArray(node.material)?node.material:[node.material];
+   mats.forEach(mat=>{
+    if(!mat.color)return;
+    if(mat.userData.skinBaseColor===undefined)mat.userData.skinBaseColor=mat.color.getHex();
+    const base=new THREE.Color(mat.userData.skinBaseColor);
+    const target=/pants|trouser|legging|shorts/i.test(label)?activeSkin.pants:/(trim|badge|detail|stripe)/i.test(label)?activeSkin.accent:activeSkin.coat;
+    mat.color.copy(base).lerp(new THREE.Color(target),.72);
+    if("emissive" in mat){mat.emissive.set(activeSkin.accent||target);mat.emissiveIntensity=activeSkin.rarity==="أسطوري"?.16:.055;}
+   });
+   changed++;
+  });
+  if(status)status.textContent="السكن المجهّز: "+(activeSkin.name||"سكن اللاعب")+(changed?" · تم تطبيق ألوان الملابس على المجسم":" · أُضيف تأثير الإضاءة؛ خامات الملابس في هذا النموذج غير مسماة للتلوين المباشر");
+ }
+ window.addEventListener("mehdi-avatar-skin",e=>{const d=e.detail||{};if(!d.coat)return;activeSkin={...activeSkin,...d};applySkinToModel();});
+
   function addFire(root,modelScale){
   let hand=null;root.traverse(n=>{if(n.isBone&&!hand&&/(right.*(hand|wrist)|(hand|wrist).*right|hand_r|righthand|mixamorig.*right.?hand)/i.test(n.name))hand=n;});
   if(!hand)root.traverse(n=>{if(n.isBone&&!hand&&/(left.*(hand|wrist)|(hand|wrist).*left|hand_l|lefthand|mixamorig.*left.?hand)/i.test(n.name))hand=n;});
@@ -1587,6 +1617,7 @@ import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/exampl
    obj.position.set(-center.x*obj.scale.x,-box.min.y*obj.scale.y,-center.z*obj.scale.z);
    obj.traverse(n=>{if(n.isMesh){n.castShadow=true;n.receiveShadow=true;if(n.material){n.material.side=THREE.DoubleSide;if('roughness' in n.material)n.material.roughness=Math.max(.42,n.material.roughness||.7);}}});
    scene.add(obj);
+   applySkinToModel();
    if(animations.length){
     mixer=new THREE.AnimationMixer(obj);
     const clip=(animations.find(item=>item.duration>.2)||animations[0]).clone();
