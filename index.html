@@ -456,7 +456,7 @@ input:focus,textarea:focus,select:focus{border-color:#39cf6b!important;box-shado
 /* Daily missions and leaderboard podium medals */
 .daily-missions{margin-top:17px;padding:15px;border:1px solid #b58b3c66;border-radius:14px;background:linear-gradient(135deg,#241b0b88,#07140e 70%);box-shadow:inset 0 0 24px #d6ad5810}
 .daily-missions-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.daily-missions-head strong{color:#ffe2a0;font-size:13px}.daily-missions-head span{color:#b9a477;font-size:10px}
-.daily-mission{padding:10px 11px;border:1px solid #705a2d66;border-radius:10px;background:#080f0b;margin-top:8px}.daily-mission-info{display:flex;justify-content:space-between;gap:10px;color:#e8f4e9;font-size:11px}.daily-mission-info b{color:#f5cf75;font-family:"Space Grotesk";direction:ltr}.daily-mission-track{height:7px;margin-top:8px;border-radius:20px;background:#273021;overflow:hidden}.daily-mission-track i{display:block;width:0;height:100%;border-radius:20px;background:linear-gradient(90deg,#a97822,#ffe08a);box-shadow:0 0 10px #f5cf7566;transition:width .5s}.daily-mission small{display:block;margin-top:6px;color:#a9b99f;font-size:9px}
+.daily-mission{padding:10px 11px;border:1px solid #705a2d66;border-radius:10px;background:#080f0b;margin-top:8px}.daily-mission-info{display:flex;justify-content:space-between;gap:10px;color:#e8f4e9;font-size:11px}.daily-mission-info b{color:#f5cf75;font-family:"Space Grotesk";direction:ltr}.daily-mission-track{height:7px;margin-top:8px;border-radius:20px;background:#273021;overflow:hidden}.daily-mission-track i{display:block;width:0;height:100%;border-radius:20px;background:linear-gradient(90deg,#a97822,#ffe08a);box-shadow:0 0 10px #f5cf7566;transition:width .5s}.daily-mission small{display:block;margin-top:6px;color:#a9b99f;font-size:9px}.daily-missions-bonus{margin-top:10px;padding:9px;border:1px dashed #b58b3c88;border-radius:9px;text-align:center;color:#ffe2a0;font-size:10px;background:#b58b3c12}
 .leader-table tbody tr.podium-first{background:linear-gradient(90deg,#5b431b55,#171b20)}.leader-table tbody tr.podium-second{background:linear-gradient(90deg,#53616b44,#111b25)}.leader-table tbody tr.podium-third{background:linear-gradient(90deg,#70472d44,#111b25)}
 .leader-table tbody tr.podium-first td:first-child{color:#ffd76b;font-weight:900;text-shadow:0 0 12px #ffc84a66}.leader-table tbody tr.podium-second td:first-child{color:#dce6ee;font-weight:900}.leader-table tbody tr.podium-third td:first-child{color:#e5a477;font-weight:900}
 .leader-table tbody tr.podium-first td:nth-child(2){color:#ffe39a;font-weight:900}.leader-table tbody tr.podium-second td:nth-child(2){color:#e4edf5;font-weight:900}.leader-table tbody tr.podium-third td:nth-child(2){color:#f0b58e;font-weight:900}
@@ -654,6 +654,8 @@ input:focus,textarea:focus,select:focus{border-color:#39cf6b!important;box-shado
    <div class="daily-missions-head"><strong>⚡ مهامك اليومية</strong><span>تتجدد كل يوم</span></div>
    <div class="daily-mission" data-mission="rounds"><div class="daily-mission-info"><span>🎮 أكمل 3 جولات</span><b id="daily-rounds-text">0/3</b></div><div class="daily-mission-track"><i id="daily-rounds-fill"></i></div><small id="daily-rounds-status">أكمل جولاتك لفتح الميدالية</small></div>
    <div class="daily-mission" data-mission="points"><div class="daily-mission-info"><span>💎 اجمع 20 نقطة</span><b id="daily-points-text">0/20</b></div><div class="daily-mission-track"><i id="daily-points-fill"></i></div><small id="daily-points-status">اجمع النقاط من نتائجك المعتمدة</small></div>
+   <div class="daily-mission" data-mission="highscore"><div class="daily-mission-info"><span>🏆 احصل على 8/10 أو أكثر</span><b id="daily-highscore-text">0/1</b></div><div class="daily-mission-track"><i id="daily-highscore-fill"></i></div><small id="daily-highscore-status">حقق نتيجة مميزة في جولة واحدة</small></div>
+   <div class="daily-missions-bonus" id="daily-missions-bonus">🎁 أكمل المهام الثلاث لتحصل على 30 جوهرة</div>
   </div>
      <p class="profile-status" id="profile-status">جارٍ تحميل إحصائيات اللاعب…</p>
     </section>
@@ -964,21 +966,47 @@ window.mehdiBrainCall=callBrain;
  function localDayKey(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
  function dailyMissionKey(){return "mehdiDailyMissions:"+String(activePlayer?.nickname||"guest").trim().toLocaleLowerCase("ar")+":"+localDayKey();}
  function updateDailyMissions(){
-  let progress={rounds:0,points:0};
+  let progress={rounds:0,points:0,highscore:0,claimed:[]};
   try{progress=JSON.parse(localStorage.getItem(dailyMissionKey())||"null")||progress;}catch(e){}
-  progress.rounds=Math.max(0,Number(progress.rounds)||0);progress.points=Math.max(0,Number(progress.points)||0);
-  const rounds=Math.min(3,progress.rounds),points=Math.min(20,progress.points);
-  document.getElementById("daily-rounds-text").textContent=rounds+"/3";
-  document.getElementById("daily-points-text").textContent=points+"/20";
-  document.getElementById("daily-rounds-fill").style.width=(rounds/3*100)+"%";
-  document.getElementById("daily-points-fill").style.width=(points/20*100)+"%";
-  document.getElementById("daily-rounds-status").textContent=rounds>=3?"🏅 اكتملت المهمة! ميدالية المثابرة مفتوحة":"باقي "+(3-rounds)+" جولات";
-  document.getElementById("daily-points-status").textContent=points>=20?"💎 اكتملت المهمة! ميدالية جامع النقاط مفتوحة":"باقي "+(20-points)+" نقطة";
+  progress.rounds=Math.max(0,Number(progress.rounds)||0);
+  progress.points=Math.max(0,Number(progress.points)||0);
+  progress.highscore=Math.min(1,Math.max(0,Number(progress.highscore)||0));
+  progress.claimed=Array.isArray(progress.claimed)?progress.claimed:[];
+  const missions=[
+   {id:"rounds",done:progress.rounds>=3},
+   {id:"points",done:progress.points>=20},
+   {id:"highscore",done:progress.highscore>=1}
+  ];
+  let rewardsChanged=false;
+  let rewards={gems:0,pending:[],claimed:[]};
+  try{rewards=JSON.parse(localStorage.getItem(avatarRewardKey(activePlayer))||"null")||rewards;}catch(e){}
+  missions.forEach(m=>{
+   if(m.done&&!progress.claimed.includes(m.id)){
+    progress.claimed.push(m.id);
+    rewards.gems=Math.max(0,Number(rewards.gems)||0)+10;
+    rewardsChanged=true;
+   }
+  });
+  const allDone=missions.every(m=>m.done);
+  document.getElementById("daily-rounds-text").textContent=Math.min(3,progress.rounds)+"/3";
+  document.getElementById("daily-points-text").textContent=Math.min(20,progress.points)+"/20";
+  document.getElementById("daily-highscore-text").textContent=progress.highscore+"/1";
+  document.getElementById("daily-rounds-fill").style.width=(Math.min(3,progress.rounds)/3*100)+"%";
+  document.getElementById("daily-points-fill").style.width=(Math.min(20,progress.points)/20*100)+"%";
+  document.getElementById("daily-highscore-fill").style.width=(progress.highscore*100)+"%";
+  document.getElementById("daily-rounds-status").textContent=progress.rounds>=3?"🏅 اكتملت المهمة! +10 جواهر":"باقي "+(3-Math.min(3,progress.rounds))+" جولات";
+  document.getElementById("daily-points-status").textContent=progress.points>=20?"💎 اكتملت المهمة! +10 جواهر":"باقي "+(20-Math.min(20,progress.points))+" نقطة";
+  document.getElementById("daily-highscore-status").textContent=progress.highscore?"🌟 نتيجة ممتازة! +10 جواهر":"حقق 8 إجابات صحيحة على الأقل";
+  document.getElementById("daily-missions-bonus").textContent=allDone?"🎉 أكملت جميع المهام اليومية! حصلت على 30 جوهرة":"🎁 أكمل المهام الثلاث لتحصل على 30 جوهرة";
+  try{localStorage.setItem(dailyMissionKey(),JSON.stringify(progress));if(rewardsChanged)localStorage.setItem(avatarRewardKey(activePlayer),JSON.stringify(rewards));}catch(e){}
+  if(rewardsChanged&&activePlayer){renderAvatarShop(activePlayer);saveCloudProfile(activePlayer);}
  }
- function recordDailyMission(score){
-  let progress={rounds:0,points:0};
+ function recordDailyMission(score,total){
+  let progress={rounds:0,points:0,highscore:0,claimed:[]};
   try{progress=JSON.parse(localStorage.getItem(dailyMissionKey())||"null")||progress;}catch(e){}
-  progress.rounds=(Number(progress.rounds)||0)+1;progress.points=(Number(progress.points)||0)+Math.max(0,Number(score)||0);
+  progress.rounds=(Number(progress.rounds)||0)+1;
+  progress.points=(Number(progress.points)||0)+Math.max(0,Number(score)||0);
+  if(Number(total)>0&&Number(score)>=Number(total)*0.8)progress.highscore=1;
   try{localStorage.setItem(dailyMissionKey(),JSON.stringify(progress));}catch(e){}
   updateDailyMissions();
  }
@@ -1315,7 +1343,7 @@ window.mehdiBrainCall=callBrain;
    const verified=await callBrain("submit",{sessionId,answers});
    if(verified.verified!==true||typeof verified.score!=="number") throw new Error("لم يؤكد الخادم النتيجة.");
    const score=verified.score;
-   recordDailyMission(score);
+   recordDailyMission(score,Number(verified.total)||questions.length);
    area.hidden=true;result.hidden=false;changeFriendBtn.hidden=true;
    document.getElementById("brain-track-fill").style.width="100%";
    const total=Number(verified.total)||questions.length;
