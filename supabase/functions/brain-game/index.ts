@@ -9,6 +9,7 @@ const categories = new Set(['riddles','knowledge','technology','politics','histo
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), {
   status, headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
 });
+const normalizeNickname = (value: string) => value.normalize('NFKD').toLowerCase().replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\u0600-\u06ff]/g, '');
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
@@ -27,6 +28,15 @@ Deno.serve(async (req) => {
     if (body.action === 'register') {
       const nickname = String(body.nickname ?? '').trim().replace(/\s+/g, ' ');
       if (nickname.length < 2 || nickname.length > 24) return json({ error: 'الاسم يجب أن يكون بين حرفين و24 حرفاً.' }, 400);
+      // Block disguised variants too: spaces, punctuation, emoji and added digits are ignored.
+      const normalizedNickname = normalizeNickname(nickname);
+      const { data: blockedWords, error: blockedError } = await db.from('blocked_player_words').select('word').eq('active', true);
+      if (blockedError) throw blockedError;
+      const isBlocked = (blockedWords ?? []).some((entry: { word: string }) => {
+        const blocked = normalizeNickname(String(entry.word ?? ''));
+        return blocked.length > 0 && normalizedNickname.includes(blocked);
+      });
+      if (isBlocked) return json({ error: 'هذا الاسم أو أحد أشكاله غير مسموح. اختر اسماً آخر.' }, 400);
       // Nicknames are global identities: reject a name already owned by another account.
       // The database unique index added by the companion migration is the final race-safe guard.
       const { data: nameOwner, error: nameError } = await db.from('brain_players')
