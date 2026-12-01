@@ -534,6 +534,7 @@ input:focus,textarea:focus,select:focus{border-color:#39cf6b!important;box-shado
 .leader-profile-sub{color:#91b49b;font-size:10px;letter-spacing:1px}
 .leader-profile-rank{display:inline-block;margin-top:9px;padding:6px 13px;border:1px solid #b28a42;border-radius:20px;background:#30230d;color:#ffe2a0;font-size:11px;font-weight:900}
 .leader-profile-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:14px 0}
+.leader-profile-stats-three{grid-template-columns:repeat(3,minmax(0,1fr))}.leader-profile-stats-three .leader-profile-stat{padding:10px 5px}.leader-profile-stats-three .leader-profile-stat small{font-size:9px}.leader-profile-stats-three .leader-profile-stat strong{font-size:17px}@media(max-width:380px){.leader-profile-stats-three{gap:5px}.leader-profile-stats-three .leader-profile-stat strong{font-size:15px}}
 .leader-profile-stat{padding:12px;border:1px solid #294a34;border-radius:12px;background:#09150e;text-align:center}
 .leader-profile-stat small{display:block;color:#8ba994;font-size:10px}.leader-profile-stat strong{display:block;color:#8cf0a8;font-size:19px;margin-top:4px}
 .leader-profile-outfit{padding:12px;border:1px solid #3a6747;border-radius:12px;background:#0b1a10;color:#c9e8d0;text-align:center;font-size:11px}
@@ -576,7 +577,7 @@ input:focus,textarea:focus,select:focus{border-color:#39cf6b!important;box-shado
  <section class="leader-profile-card">
   <button class="leader-profile-close" id="leader-profile-close" type="button" aria-label="إغلاق">✕</button>
   <div class="leader-profile-hero"><div class="leader-profile-avatar" id="leader-profile-avatar"></div><div class="leader-profile-name" id="leader-profile-name">ملف اللاعب</div><div class="leader-profile-sub">MEHDI BRAIN CHALLENGE · PLAYER CARD</div><div class="leader-profile-rank" id="leader-profile-rank"></div></div>
-  <div class="leader-profile-stats"><div class="leader-profile-stat"><small>نقاطه في هذه اللوحة</small><strong id="leader-profile-score">0</strong></div><div class="leader-profile-stat"><small>المستوى التقديري</small><strong id="leader-profile-level">1</strong></div></div>
+  <div class="leader-profile-stats leader-profile-stats-three"><div class="leader-profile-stat"><small>إجمالي النقاط</small><strong id="leader-profile-score">0</strong></div><div class="leader-profile-stat"><small>المستوى التقديري</small><strong id="leader-profile-level">1</strong></div><div class="leader-profile-stat"><small>الجولات الناجحة</small><strong id="leader-profile-wins">0</strong></div></div>
   <div class="leader-profile-outfit" id="leader-profile-outfit">الزي: الأسود الكلاسيكي</div>
   <div class="leader-profile-badges" id="leader-profile-badges"></div>
   <p class="leader-profile-note">تعرض هذه البطاقة بيانات اللاعب الظاهرة في لوحة الصدارة الحالية. تفاصيل الشخصية والملابس الخاصة بلاعب آخر لا تتوفر إلا إذا كانت محفوظة ومشاركة من جهازه.</p>
@@ -1336,6 +1337,7 @@ window.mehdiBrainCall=callBrain;
   if(!item.avatar_url&&(!avatarState||!avatarState.gender))document.getElementById("leader-profile-avatar").innerHTML='<div style="font-size:100px;color:#85d99b">♙</div>';
   document.getElementById("leader-profile-rank").textContent=medal+" · ترتيب اللاعب في هذه اللوحة";
   document.getElementById("leader-profile-score").textContent=score.toLocaleString("ar");
+  document.getElementById("leader-profile-wins").textContent=Math.max(0,Number(item.wins)||0).toLocaleString("ar");
   document.getElementById("leader-profile-level").textContent=level.toLocaleString("ar");
   document.getElementById("leader-profile-outfit").textContent="👕 الزي: "+(avatarState&&avatarState.gender?(outfitNames[avatarState.equipped]||outfitNames.starter):"لم يختر شخصية بعد");
   const badges=document.getElementById("leader-profile-badges");badges.replaceChildren();
@@ -1367,8 +1369,8 @@ window.mehdiBrainCall=callBrain;
      const key=nickname.normalize("NFKC").toLocaleLowerCase("ar");
      const score=Number(item.score)||0;
      const existing=uniquePlayers.get(key);
-     if(existing) existing.score+=score;
-     else uniquePlayers.set(key,{...item,nickname,score});
+     if(existing){existing.score+=score;existing.rounds=(Number(existing.rounds)||0)+(Number(item.rounds)||0);existing.wins=(Number(existing.wins)||0)+(Number(item.wins)||0);}
+     else uniquePlayers.set(key,{...item,nickname,score,rounds:Number(item.rounds)||0,wins:Number(item.wins)||0});
     });
     const list=[...uniquePlayers.values()].sort((a,b)=>b.score-a.score).slice(0,100);
    if(!list.length) {
