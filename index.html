@@ -917,7 +917,7 @@ window.mehdiBrainCall=callBrain;
   document.querySelectorAll("[data-avatar-gender]").forEach(button=>button.addEventListener("click",()=>{
    if(!activePlayer){const s=document.getElementById("avatar-gender-status");if(s)s.textContent="احفظ اسم اللاعب أولاً.";return;}
    const gender=button.dataset.avatarGender;
-   const state=readAvatarState(activePlayer);state.gender=gender;
+   const state=readAvatarState(activePlayer);state.gender=gender;const currentSkin=avatarOutfits.find(x=>x.id===state.equipped);if(currentSkin?.gender&&currentSkin.gender!==gender)state.equipped="starter";
    if(!writeAvatarState(activePlayer,state)){const s=document.getElementById("avatar-gender-status");if(s)s.textContent="تعذر حفظ اختيارك على هذا الجهاز.";return;}
    document.querySelectorAll("[data-avatar-gender]").forEach(item=>{item.classList.toggle("active",item===button);item.setAttribute("aria-pressed",item===button?"true":"false")});
    const s=document.getElementById("avatar-gender-status");if(s)s.textContent=gender==="male"?"تم اختيار شخصية الذكر وحفظها.":"تم اختيار شخصية الأنثى وحفظها.";
@@ -995,7 +995,7 @@ window.mehdiBrainCall=callBrain;
  ];
  function avatarKey(player){return "mehdiAvatar:"+String(player?.nickname||"guest").trim().toLocaleLowerCase("ar");}
  function avatarRewardKey(player){return "mehdiRareRewards:"+String(player?.nickname||"guest").trim().toLocaleLowerCase("ar");}
- function readAvatarState(player){let state={gender:null,owned:["starter"],equipped:"starter"};try{state={...state,...(JSON.parse(localStorage.getItem(avatarKey(player))||"{}")||{})}}catch(e){}if(!["male","female"].includes(state.gender))state.gender=null;if(!Array.isArray(state.owned))state.owned=["starter"];if(!state.owned.includes("starter"))state.owned.unshift("starter");if(!avatarOutfits.some(x=>x.id===state.equipped)||!state.owned.includes(state.equipped))state.equipped="starter";return state;}
+ function readAvatarState(player){let state={gender:null,owned:["starter"],equipped:"starter"};try{state={...state,...(JSON.parse(localStorage.getItem(avatarKey(player))||"{}")||{})}}catch(e){}if(!["male","female"].includes(state.gender))state.gender=null;if(!Array.isArray(state.owned))state.owned=["starter"];state.owned=state.owned.filter((id,i,a)=>typeof id==="string"&&a.indexOf(id)===i&&avatarOutfits.some(x=>x.id===id));if(!state.owned.includes("starter"))state.owned.unshift("starter");const selected=avatarOutfits.find(x=>x.id===state.equipped);if(!selected||!state.owned.includes(state.equipped)||(selected.gender&&state.gender&&selected.gender!==state.gender))state.equipped="starter";return state;}
  function writeAvatarState(player,state){try{localStorage.setItem(avatarKey(player),JSON.stringify(state));if(player===activePlayer)saveCloudProfile(player);return true}catch(e){return false}}
  function avatarSvg(gender,outfit){
   const female=gender==="female",hair=female?"#24172b":"#171b20",skin="#d69a76",shirt=outfit.coat,accent=outfit.accent,pants=outfit.pants;
@@ -1016,6 +1016,7 @@ window.mehdiBrainCall=callBrain;
  function renderSkinsStore(gender){
   if(!activePlayer)return;
   const state=readAvatarState(activePlayer),grid=document.getElementById("skins-store-grid");
+  if(!grid)return;
   const rewardKey=avatarRewardKey(activePlayer);let rewards={gems:0,pending:[],claimed:[]};
   try{rewards=JSON.parse(localStorage.getItem(rewardKey)||"null")||rewards}catch(e){}
   const gems=Math.max(0,Number(rewards.gems)||0);
@@ -1027,26 +1028,41 @@ window.mehdiBrainCall=callBrain;
    const preview=document.createElement("div");preview.className="skin-card-preview";preview.innerHTML=avatarSvg(gender,skin);
    const title=document.createElement("strong");title.textContent=skin.name;
    const rarity=document.createElement("small");rarity.textContent="الندرة: "+skin.rarity;
-   const price=document.createElement("div");price.className="skin-price";price.textContent=skin.price?skin.price.toLocaleString("ar")+" 💎":"مجاني";
-   const button=document.createElement("button");const owned=state.owned.includes(skin.id);
-   button.textContent=state.equipped===skin.id?"مُجهّز ✓":owned?"تجهيز السكن": "شراء السكن";
-   button.disabled=state.equipped===skin.id||(!owned&&gems<skin.price);
+   const price=document.createElement("div");price.className="skin-price";price.textContent=skin.price.toLocaleString("ar")+" 💎";
+   const button=document.createElement("button");
+   const owned=state.owned.includes(skin.id),compatible=state.gender===gender;
+   button.textContent=!compatible?(state.gender?"خاص بشخصية "+(gender==="male"?"الذكر":"الأنثى"):"اختر جنس شخصيتك أولاً"):state.equipped===skin.id?"مُجهّز ✓":owned?"تجهيز السكن":"شراء السكن";
+   button.disabled=!compatible||state.equipped===skin.id||(!owned&&gems<skin.price);
    button.addEventListener("click",()=>{
+    if(!activePlayer)return;
     const latest=readAvatarState(activePlayer);
+    if(latest.gender!==gender){document.getElementById("skins-store-status").textContent="هذا السكن مخصص لجنس شخصية مختلف. اختر الجنس المطابق أولاً.";return;}
     let wallet={gems:0,pending:[],claimed:[]};try{wallet=JSON.parse(localStorage.getItem(rewardKey)||"null")||wallet}catch(e){}
+    const before=JSON.stringify(wallet);
     if(!latest.owned.includes(skin.id)){
-     if((Number(wallet.gems)||0)<skin.price){document.getElementById("skins-store-status").textContent="جواهرك غير كافية لشراء هذا السكن.";return;}
-     wallet.gems-=skin.price;latest.owned.push(skin.id);try{localStorage.setItem(rewardKey,JSON.stringify(wallet))}catch(e){}
+     const balance=Math.max(0,Number(wallet.gems)||0);
+     if(balance<skin.price){document.getElementById("skins-store-status").textContent="جواهرك غير كافية لشراء هذا السكن.";return;}
+     wallet.gems=balance-skin.price;
+     try{localStorage.setItem(rewardKey,JSON.stringify(wallet));}catch(e){document.getElementById("skins-store-status").textContent="تعذر حفظ عملية الشراء. لم يتم شراء السكن.";return;}
+     latest.owned.push(skin.id);
     }
-    latest.gender=gender;latest.equipped=skin.id;writeAvatarState(activePlayer,latest);
+    latest.equipped=skin.id;
+    if(!writeAvatarState(activePlayer,latest)){
+     if(!latest.owned.includes(skin.id)||before){try{localStorage.setItem(rewardKey,before)}catch(e){}}
+     document.getElementById("skins-store-status").textContent="تعذر حفظ السكن. لم تكتمل العملية.";
+     return;
+    }
     document.getElementById("skins-store-status").textContent="تم تجهيز "+skin.name+" بنجاح!";
     renderAvatarShop(activePlayer);renderSkinsStore(gender);
    });
    card.append(preview,title,rarity,price,button);grid.append(card);
   });
+  const status=document.getElementById("skins-store-status");
+  if(status&&!state.gender)status.textContent="اختر جنس شخصيتك أولاً لتتمكن من شراء وتجهيز السكنات المتوافقة.";
+  else if(status&&state.gender!==gender)status.textContent="يمكنك معاينة سكنات الجنس الآخر، لكن لا يمكن تجهيزها على شخصيتك الحالية.";
  }
  document.getElementById("open-skins-store")?.addEventListener("click",()=>{
-  if(!activePlayer){return;}
+  if(!activePlayer)return;
   const panel=document.getElementById("skins-store");panel.hidden=!panel.hidden;
   if(!panel.hidden){const g=readAvatarState(activePlayer).gender||"male";renderSkinsStore(g);panel.scrollIntoView({behavior:"smooth",block:"start"});}
  });
@@ -1059,7 +1075,8 @@ window.mehdiBrainCall=callBrain;
   const name=document.getElementById("showcase-player-name");
   if(name)name.textContent=player.nickname||"ملف اللاعب";
   const state=readAvatarState(player);
-  window.dispatchEvent(new CustomEvent("mehdi-avatar-gender",{detail:{gender:state.gender||"male"}}));
+  const skinGender=state.gender||"male";
+  window.dispatchEvent(new CustomEvent("mehdi-avatar-gender",{detail:{gender:skinGender}}));
   const equipped=avatarOutfits.find(x=>x.id===state.equipped)||avatarOutfits[0];window.dispatchEvent(new CustomEvent("mehdi-avatar-skin",{detail:{coat:equipped.coat,accent:equipped.accent,pants:equipped.pants,glow:equipped.glow,rarity:equipped.rarity,name:equipped.name}}));
   document.querySelectorAll("[data-avatar-gender]").forEach(button=>{button.classList.toggle("active",button.dataset.avatarGender===state.gender);button.setAttribute("aria-pressed",button.dataset.avatarGender===state.gender?"true":"false")});
  }
@@ -1563,28 +1580,45 @@ import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/exampl
  let activeSkin={coat:"#101820",accent:"#4b6657",pants:"#090d12",glow:"#75d69a",rarity:"أساسي",name:"الأسود الكلاسيكي"},skinLight=null;
  function applySkinToModel(){
   ring.material.color.set(activeSkin.glow||activeSkin.accent||"#38d875");
-  if(skinLight){scene.remove(skinLight);skinLight=null;}
+  if(skinLight){skinLight.parent?.remove(skinLight);skinLight=null;}
   if(!model)return;
-  const light=new THREE.PointLight(activeSkin.glow||activeSkin.accent||0x55dd88,activeSkin.rarity==="أسطوري"?2.1:1.1,2.8);
-  light.position.set(0,1.05,.35);model.add(light);skinLight=light;
-  let changed=0;
-  const clothing=/(shirt|jacket|coat|hoodie|top|torso|chest|clothes|outfit|jersey|sweater|pants|trouser|legging|shorts|uniform|vest)/i;
+  const light=new THREE.PointLight(activeSkin.glow||activeSkin.accent||0x55dd88,activeSkin.rarity==="أسطوري"?1.65:.75,2.4);
+  light.position.set(0,1.05,.28);model.add(light);skinLight=light;
+  let changed=0,matchedByName=0,matchedByPosition=0;
+  const clothing=/(shirt|jacket|coat|hoodie|top|torso|chest|clothes|outfit|jersey|sweater|pants|trouser|legging|shorts|uniform|vest|cloth|apparel|bodywear)/i;
+  const legs=/(pants|trouser|legging|shorts|lower|bottom)/i;
+  const skinLike=color=>{const r=color.r,g=color.g,b=color.b;return r>.32&&r>g*1.13&&r>b*1.12&&g>b*.9;};
   model.traverse(node=>{
    if(!node.isMesh||!node.material)return;
-   const label=(node.name||"")+" "+(Array.isArray(node.material)?node.material.map(m=>m.name||"").join(" "):(node.material.name||""));
-   if(!clothing.test(label))return;
-   const mats=Array.isArray(node.material)?node.material:[node.material];
-   mats.forEach(mat=>{
-    if(!mat.color)return;
-    if(mat.userData.skinBaseColor===undefined)mat.userData.skinBaseColor=mat.color.getHex();
-    const base=new THREE.Color(mat.userData.skinBaseColor);
-    const target=/pants|trouser|legging|shorts/i.test(label)?activeSkin.pants:/(trim|badge|detail|stripe)/i.test(label)?activeSkin.accent:activeSkin.coat;
-    mat.color.copy(base).lerp(new THREE.Color(target),.72);
-    if("emissive" in mat){mat.emissive.set(activeSkin.accent||target);mat.emissiveIntensity=activeSkin.rarity==="أسطوري"?.16:.055;}
+   const original=Array.isArray(node.material)?node.material:[node.material];
+   const meshName=node.name||"";
+   let bounds;try{bounds=new THREE.Box3().setFromObject(node)}catch(e){}
+   const centerY=bounds?((bounds.min.y+bounds.max.y)/2):0;
+   const label=meshName+" "+original.map(m=>m?.name||"").join(" ");
+   const namedClothing=clothing.test(label);
+   const torsoRegion=centerY>.48&&centerY<1.34;
+   const legRegion=centerY>.12&&centerY<.83;
+   const next=original.map(mat=>{
+    if(!mat?.color)return mat;
+    const clone=mat.clone();
+    if(clone.userData.skinBaseColor===undefined)clone.userData.skinBaseColor=mat.color.getHex();
+    if(clone.userData.skinBaseEmissive===undefined&&clone.emissive)clone.userData.skinBaseEmissive=clone.emissive.getHex();
+    const base=new THREE.Color(clone.userData.skinBaseColor);
+    const matLabel=(clone.name||"")+" "+meshName;
+    const named=clothing.test(matLabel);
+    const isLeg=legs.test(matLabel);
+    const positional=!namedClothing&&!named&&!skinLike(base)&&((torsoRegion&&base.getHex()!==0x000000)||legRegion);
+    if(!named&&!namedClothing&&!positional)return clone;
+    const target=(isLeg||(!named&&!namedClothing&&legRegion))?activeSkin.pants:/(trim|badge|detail|stripe|accessory)/i.test(matLabel)?activeSkin.accent:activeSkin.coat;
+    clone.color.copy(base).lerp(new THREE.Color(target),named||namedClothing?.78:.58);
+    if(clone.emissive){clone.emissive.set(activeSkin.accent||target);clone.emissiveIntensity=activeSkin.rarity==="أسطوري"?.11:.035;}
+    if(named||namedClothing)matchedByName++;else matchedByPosition++;
+    changed++;
+    return clone;
    });
-   changed++;
+   node.material=Array.isArray(node.material)?next:next[0];
   });
-  if(status)status.textContent="السكن المجهّز: "+(activeSkin.name||"سكن اللاعب")+(changed?" · تم تطبيق ألوان الملابس على المجسم":" · أُضيف تأثير الإضاءة؛ خامات الملابس في هذا النموذج غير مسماة للتلوين المباشر");
+  if(status)status.textContent="السكن: "+(activeSkin.name||"المجهّز")+" · "+(changed?"تم تلوين "+changed+" خامة ("+matchedByName+" بالاسم، "+matchedByPosition+" بالموقع)":"تم تفعيل إضاءة السكن؛ لم نعثر على خامات ملابس قابلة للتلوين في هذا المجسم.");
  }
  window.addEventListener("mehdi-avatar-skin",e=>{const d=e.detail||{};if(!d.coat)return;activeSkin={...activeSkin,...d};applySkinToModel();});
 
