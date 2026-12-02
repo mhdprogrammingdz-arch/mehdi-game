@@ -955,7 +955,7 @@ window.mehdiBrainCall=callBrain;
    }catch(error){photoStatus.textContent="تعذر حفظ الصورة: "+(error.message||"خطأ غير معروف");savePhotoButton.disabled=false;}
   });
  const profilePage=document.getElementById("player-profile-page");
- const openOwnProfile=()=>{if(activePlayer){profilePage.hidden=false;document.body.style.overflow="hidden";const state=readAvatarState(activePlayer);const gender=state.gender==="female"?"female":"male";window.dispatchEvent(new CustomEvent("mehdi-avatar-gender",{detail:{gender}}));const equipped=avatarOutfits.find(x=>x.id===state.equipped)||avatarOutfits[0];window.dispatchEvent(new CustomEvent("mehdi-avatar-skin",{detail:{coat:equipped.coat,accent:equipped.accent,pants:equipped.pants,glow:equipped.glow,rarity:equipped.rarity,name:equipped.name}}));requestAnimationFrame(()=>window.dispatchEvent(new Event("resize")));}};
+ const openOwnProfile=()=>{if(activePlayer){profilePage.hidden=false;document.body.style.overflow="hidden";const state=readAvatarState(activePlayer);const gender=state.gender==="female"?"female":"male";window.__mehdiAvatarGender=gender;window.dispatchEvent(new CustomEvent("mehdi-avatar-gender",{detail:{gender}}));const equipped=avatarOutfits.find(x=>x.id===state.equipped)||avatarOutfits[0];window.dispatchEvent(new CustomEvent("mehdi-avatar-skin",{detail:{coat:equipped.coat,accent:equipped.accent,pants:equipped.pants,glow:equipped.glow,rarity:equipped.rarity,name:equipped.name}}));requestAnimationFrame(()=>window.dispatchEvent(new Event("resize")));}};
  document.getElementById("open-player-profile").addEventListener("click",openOwnProfile);
  const mobileProfileButton=document.getElementById("open-player-profile-mobile");
  mobileProfileButton.addEventListener("click",()=>{document.getElementById("site-nav").classList.remove("open");document.getElementById("menu-toggle").setAttribute("aria-expanded","false");openOwnProfile();});
@@ -1815,6 +1815,7 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
  function resize(){const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();if(model){const b=new THREE.Box3().setFromObject(model),s=b.getSize(new THREE.Vector3());frameModel(s);}}const ro=new ResizeObserver(resize);ro.observe(host);resize();
 
  window.addEventListener('mehdi-avatar-gender',e=>{if(['male','female'].includes(e.detail?.gender)){loadModel(e.detail.gender);resize();}});
+ const initialGender=window.__mehdiAvatarGender;if(['male','female'].includes(initialGender)){requestAnimationFrame(()=>{loadModel(initialGender);resize();});}
  const clock=new THREE.Clock();let frameRequest=0,stageVisible=false;
  function animate(){if(!stageVisible||document.hidden){frameRequest=0;return;}frameRequest=requestAnimationFrame(animate);const delta=clock.getDelta(),t=clock.elapsedTime;if(mixer)mixer.update(delta);if(retarget){
   retarget.mixer.update(delta);
