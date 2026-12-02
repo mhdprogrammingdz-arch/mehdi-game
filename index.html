@@ -1061,10 +1061,11 @@ window.mehdiBrainCall=callBrain;
    const owned=state.owned.includes(skin.id),compatible=state.gender===gender;
    button.textContent=!compatible?(state.gender?"خاص بشخصية "+(gender==="male"?"الذكر":"الأنثى"):"اختر جنس شخصيتك أولاً"):state.equipped===skin.id?"مُجهّز ✓":owned?"تجهيز السكن":"شراء السكن";
    button.disabled=!compatible||state.equipped===skin.id||(!owned&&gems<skin.price);
-   button.addEventListener("click",()=>{
+   button.addEventListener("click",async()=>{
     if(!activePlayer)return;
     const latest=readAvatarState(activePlayer);
     if(latest.gender!==gender){document.getElementById("skins-store-status").textContent="هذا السكن مخصص لجنس شخصية مختلف. اختر الجنس المطابق أولاً.";return;}
+    const previousState={gender:latest.gender,owned:[...latest.owned],equipped:latest.equipped};
     let wallet={gems:0,pending:[],claimed:[]};try{wallet=JSON.parse(localStorage.getItem(rewardKey)||"null")||wallet}catch(e){}
     const before=JSON.stringify(wallet);
     if(!latest.owned.includes(skin.id)){
@@ -1076,11 +1077,20 @@ window.mehdiBrainCall=callBrain;
     }
     latest.equipped=skin.id;
     if(!writeAvatarState(activePlayer,latest)){
-     if(!latest.owned.includes(skin.id)||before){try{localStorage.setItem(rewardKey,before)}catch(e){}}
+     try{localStorage.setItem(rewardKey,before)}catch(e){}
      document.getElementById("skins-store-status").textContent="تعذر حفظ السكن. لم تكتمل العملية.";
      return;
     }
-    document.getElementById("skins-store-status").textContent="تم تجهيز "+skin.name+" بنجاح!";
+    button.disabled=true;button.textContent="جارٍ حفظ السكن…";
+    const saved=await saveCloudProfile(activePlayer);
+    if(!saved){
+     writeAvatarState(activePlayer,previousState);
+     try{localStorage.setItem(rewardKey,before)}catch(e){}
+     renderAvatarShop(activePlayer);renderSkinsStore(gender);
+     document.getElementById("skins-store-status").textContent="تعذر حفظ الشراء في الحساب السحابي؛ أُلغيت العملية ولم تُخصم الجواهر.";
+     return;
+    }
+    document.getElementById("skins-store-status").textContent="تم شراء وتجهيز "+skin.name+" وحفظه في حسابك!";
     renderAvatarShop(activePlayer);renderSkinsStore(gender);
    });
    card.append(preview,title,rarity,price,button);grid.append(card);
