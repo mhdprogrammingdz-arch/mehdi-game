@@ -1134,7 +1134,9 @@ window.mehdiBrainCall=callBrain;
     if(!latest.owned.includes(skin.id)){
      const balance=Math.max(0,Number(wallet.gems)||0);
      if(balance<skin.price){document.getElementById("skins-store-status").textContent="جواهرك غير كافية لشراء هذا السكن.";return;}
-     wallet.gems=balance-skin.price;
+     const remaining=balance-skin.price;
+     if(!window.confirm("تأكيد شراء السكن: "+skin.name+" | السعر: "+skin.price.toLocaleString("ar")+" 💎 | رصيدك بعد الشراء: "+remaining.toLocaleString("ar")+" 💎"))return;
+     wallet.gems=remaining;
      try{localStorage.setItem(rewardKey,JSON.stringify(wallet));}catch(e){document.getElementById("skins-store-status").textContent="تعذر حفظ عملية الشراء. لم يتم شراء السكن.";return;}
      latest.owned.push(skin.id);
     }
