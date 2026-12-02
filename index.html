@@ -1048,8 +1048,10 @@ window.mehdiBrainCall=callBrain;
   const rewardKey=avatarRewardKey(activePlayer);let rewards={gems:0,pending:[],claimed:[]};
   try{rewards=JSON.parse(localStorage.getItem(rewardKey)||"null")||rewards}catch(e){}
   const gems=Math.max(0,Number(rewards.gems)||0);
-  const favoritesKey="mehdiFavoriteSkins:"+String(activePlayer?.nickname||"guest").trim().toLocaleLowerCase("ar");
-  let favorites=[];try{favorites=JSON.parse(localStorage.getItem(favoritesKey)||"[]")}catch(e){}if(!Array.isArray(favorites))favorites=[];
+  const favoriteIdentity=activePlayer?.user_id||activePlayer?.id||String(activePlayer?.nickname||"guest").trim().toLocaleLowerCase("ar");
+  const favoritesKey="mehdiFavoriteSkins:"+String(favoriteIdentity);
+  const legacyFavoritesKey="mehdiFavoriteSkins:"+String(activePlayer?.nickname||"guest").trim().toLocaleLowerCase("ar");
+  let favorites=[];try{const stored=localStorage.getItem(favoritesKey);favorites=JSON.parse(stored!==null?stored:(localStorage.getItem(legacyFavoritesKey)||"[]"));if(stored===null&&favorites.length)localStorage.setItem(favoritesKey,JSON.stringify(favorites))}catch(e){}if(!Array.isArray(favorites))favorites=[];
   document.getElementById("skin-gem-wallet").textContent="💎 "+gems.toLocaleString("ar");
   document.querySelectorAll("[data-skin-gender]").forEach(b=>b.classList.toggle("active",b.dataset.skinGender===gender));
   let toolbar=document.getElementById("skins-store-toolbar");
