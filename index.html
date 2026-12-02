@@ -1083,6 +1083,8 @@ window.mehdiBrainCall=callBrain;
   const searchTerm=normalizeSkinSearch(document.getElementById("skins-store-search")?.value||"");
   const sortMode=document.getElementById("skins-store-sort")?.value||"default";
   const filterMode=document.getElementById("skins-store-filter")?.value||"all";
+  let resultsCount=document.getElementById("skins-store-results-count");
+  if(!resultsCount){resultsCount=document.createElement("p");resultsCount.id="skins-store-results-count";resultsCount.style.cssText="margin:4px 0 10px;color:#a9d9b6;font:700 12px Cairo;text-align:right";grid.parentNode.insertBefore(resultsCount,grid)}
   let visibleSkins=premiumSkins.filter(x=>{
    const searchableName=normalizeSkinSearch([x.name,x.rarity,x.id].join(" "));
    if(x.gender!==gender||(searchTerm&&!searchableName.includes(searchTerm)))return false;
@@ -1098,6 +1100,7 @@ window.mehdiBrainCall=callBrain;
   else if(sortMode==="price-desc")visibleSkins.sort((a,b)=>b.price-a.price);
   else if(sortMode==="rarity")visibleSkins.sort((a,b)=>(rarityRank[b.rarity]||0)-(rarityRank[a.rarity]||0));
   else if(sortMode==="owned")visibleSkins.sort((a,b)=>Number(state.owned.includes(b.id))-Number(state.owned.includes(a.id)));
+  resultsCount.textContent="النتائج: "+visibleSkins.length.toLocaleString("ar")+" من "+genderSkins.length.toLocaleString("ar")+" سكن";
   grid.replaceChildren();
   if(!visibleSkins.length){const empty=document.createElement("p");empty.textContent="لا توجد سكنات تطابق بحثك.";empty.style.cssText="grid-column:1/-1;text-align:center;color:#9aacc1;padding:18px";grid.append(empty)}
   visibleSkins.forEach(skin=>{
