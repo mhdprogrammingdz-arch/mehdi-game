@@ -1158,15 +1158,18 @@ window.mehdiBrainCall=callBrain;
      return;
     }
     button.disabled=true;button.textContent="جارٍ حفظ السكن…";
-    const saved=await saveCloudProfile(activePlayer);
+    let saved=false;
+    try{saved=await saveCloudProfile(activePlayer)}catch(error){console.error("skin purchase cloud save failed:",error)}
     if(!saved){
      writeAvatarState(activePlayer,previousState);
      try{localStorage.setItem(rewardKey,before)}catch(e){}
      renderAvatarShop(activePlayer);renderSkinsStore(gender);
-     document.getElementById("skins-store-status").textContent="تعذر حفظ الشراء في الحساب السحابي؛ أُلغيت العملية ولم تُخصم الجواهر.";
+     const status=document.getElementById("skins-store-status");
+     if(status)status.textContent="تعذر حفظ الشراء في الحساب السحابي؛ أُلغيت العملية ولم تُخصم الجواهر.";
      return;
     }
-    document.getElementById("skins-store-status").textContent="تم شراء وتجهيز "+skin.name+" وحفظه في حسابك!";
+    const status=document.getElementById("skins-store-status");
+    if(status)status.textContent="تم شراء وتجهيز "+skin.name+" وحفظه في حسابك!";
     renderAvatarShop(activePlayer);renderSkinsStore(gender);
    });
    card.append(preview,title,rarity,stateLabel,price,detailsButton,favoriteButton,previewButton,button);grid.append(card);
