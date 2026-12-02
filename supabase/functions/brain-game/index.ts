@@ -9,7 +9,29 @@ const categories = new Set(['riddles','knowledge','technology','politics','histo
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), {
   status, headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
 });
-const normalizeNickname = (value: string) => value.normalize('NFKD').toLowerCase().replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\u0600-\u06ff]/g, '');
+// Canonicalize Arabic, Arabizi (7/3/5...) and common French-style spellings
+// before comparing a nickname with the active blacklist.
+const normalizeNickname = (value: string) => {
+  let s = value.normalize('NFKD').toLocaleLowerCase('fr')
+    .replace(/[\\u0300-\\u036f]/g, '')
+    .replace(/[أإآٱ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ة/g, 'ه')
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, '');
+  const arabicToLatin: Record<string, string> = {
+    'ا':'a','ب':'b','ت':'t','ث':'th','ج':'j','ح':'h','خ':'kh',
+    'د':'d','ذ':'dh','ر':'r','ز':'z','س':'s','ش':'sh','ص':'s',
+    'ض':'d','ط':'t','ظ':'z','ع':'a','غ':'gh','ف':'f','ق':'q',
+    'ك':'k','ل':'l','م':'m','ن':'n','ه':'h','و':'w','ي':'y'
+  };
+  s = s.replace(/[\u0621-\u064A]/g, ch => arabicToLatin[ch] ?? ch);
+  // Arabizi digits commonly used instead of Arabic consonants.
+  s = s.replace(/2/g,'a').replace(/3/g,'a').replace(/5/g,'kh')
+    .replace(/6/g,'t').replace(/7/g,'h').replace(/8/g,'gh').replace(/9/g,'q');
+  // Common French/Latin spellings of Arabic sounds.
+  s = s.replace(/ou/g,'w').replace(/oo/g,'w').replace(/ch/g,'sh');
+  return s.replace(/[^a-z0-9]/g, '');
+};
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
