@@ -1059,12 +1059,23 @@ window.mehdiBrainCall=callBrain;
    const sort=document.createElement("select");sort.id="skins-store-sort";sort.setAttribute("aria-label","ترتيب السكنات");
    sort.style.cssText="min-width:145px;padding:10px;border:1px solid #315b40;border-radius:9px;background:#08140d;color:#eaffef;font:600 12px Cairo";
    [["default","الترتيب الافتراضي"],["price-asc","الأقل سعرًا"],["price-desc","الأعلى سعرًا"],["rarity","حسب الندرة"],["owned","المملوكة أولاً"]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;sort.append(o)});
-   search.addEventListener("input",()=>renderSkinsStore(gender));sort.addEventListener("change",()=>renderSkinsStore(gender));
-   toolbar.append(search,sort);grid.parentNode.insertBefore(toolbar,grid);
+   const filter=document.createElement("select");filter.id="skins-store-filter";filter.setAttribute("aria-label","تصفية السكنات");
+   filter.style.cssText=sort.style.cssText;
+   [["all","كل السكنات"],["owned","السكنات التي أملكها"],["affordable","أستطيع شراءها"],["locked","غير المملوكة"]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;filter.append(o)});
+   search.addEventListener("input",()=>renderSkinsStore(gender));sort.addEventListener("change",()=>renderSkinsStore(gender));filter.addEventListener("change",()=>renderSkinsStore(gender));
+   toolbar.append(search,sort,filter);grid.parentNode.insertBefore(toolbar,grid);
   }
   const searchTerm=(document.getElementById("skins-store-search")?.value||"").trim().toLocaleLowerCase();
   const sortMode=document.getElementById("skins-store-sort")?.value||"default";
-  let visibleSkins=premiumSkins.filter(x=>x.gender===gender&&x.name.toLocaleLowerCase().includes(searchTerm));
+  const filterMode=document.getElementById("skins-store-filter")?.value||"all";
+  let visibleSkins=premiumSkins.filter(x=>{
+   if(x.gender!==gender||!x.name.toLocaleLowerCase().includes(searchTerm))return false;
+   const owned=state.owned.includes(x.id);
+   if(filterMode==="owned")return owned;
+   if(filterMode==="locked")return !owned;
+   if(filterMode==="affordable")return owned||gems>=x.price;
+   return true;
+  });
   const rarityRank={"أساسي":1,"عادي":1,"نادر":2,"ملحمي":3,"أسطوري":4,"خرافي":5};
   if(sortMode==="price-asc")visibleSkins.sort((a,b)=>a.price-b.price);
   else if(sortMode==="price-desc")visibleSkins.sort((a,b)=>b.price-a.price);
