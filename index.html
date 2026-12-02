@@ -1126,11 +1126,12 @@ window.mehdiBrainCall=callBrain;
     const status=document.getElementById("skins-store-status");if(status)status.textContent=previewActive?"معاينة "+skin.name+" على شخصيتك — لم يتم الشراء.":"تمت استعادة السكن المجهّز.";
     if(previewActive)document.getElementById("avatar-3d-viewer")?.scrollIntoView({behavior:"smooth",block:"center"});
    });
+   let purchaseInProgress=false;
    const button=document.createElement("button");
    button.textContent=!compatible?(state.gender?"خاص بشخصية "+(gender==="male"?"الذكر":"الأنثى"):"اختر جنس شخصيتك أولاً"):equipped?"مُجهّز ✓":owned?"تجهيز السكن":"شراء السكن";
    button.disabled=!compatible||state.equipped===skin.id||(!owned&&gems<skin.price);
    button.addEventListener("click",async()=>{
-    if(!activePlayer)return;
+    if(purchaseInProgress||!activePlayer)return;
     const latest=readAvatarState(activePlayer);
     if(latest.gender!==gender){document.getElementById("skins-store-status").textContent="هذا السكن مخصص لجنس شخصية مختلف. اختر الجنس المطابق أولاً.";return;}
     const previousState={gender:latest.gender,owned:[...latest.owned],equipped:latest.equipped};
@@ -1141,13 +1142,15 @@ window.mehdiBrainCall=callBrain;
      if(balance<skin.price){document.getElementById("skins-store-status").textContent="جواهرك غير كافية لشراء هذا السكن.";return;}
      const remaining=balance-skin.price;
      if(!window.confirm("تأكيد شراء السكن: "+skin.name+" | السعر: "+skin.price.toLocaleString("ar")+" 💎 | رصيدك بعد الشراء: "+remaining.toLocaleString("ar")+" 💎"))return;
+     purchaseInProgress=true;button.disabled=true;button.textContent="جارٍ تنفيذ العملية…";
      wallet.gems=remaining;
-     try{localStorage.setItem(rewardKey,JSON.stringify(wallet));}catch(e){document.getElementById("skins-store-status").textContent="تعذر حفظ عملية الشراء. لم يتم شراء السكن.";return;}
+     try{localStorage.setItem(rewardKey,JSON.stringify(wallet));}catch(e){purchaseInProgress=false;button.disabled=false;button.textContent="شراء السكن";document.getElementById("skins-store-status").textContent="تعذر حفظ عملية الشراء. لم يتم شراء السكن.";return;}
      latest.owned.push(skin.id);
-    }
+    }else{purchaseInProgress=true;button.disabled=true;button.textContent="جارٍ تجهيز السكن…";}
     latest.equipped=skin.id;
     if(!writeAvatarState(activePlayer,latest)){
      try{localStorage.setItem(rewardKey,before)}catch(e){}
+     purchaseInProgress=false;button.disabled=false;button.textContent=previousState.owned.includes(skin.id)?"تجهيز السكن":"شراء السكن";
      document.getElementById("skins-store-status").textContent="تعذر حفظ السكن. لم تكتمل العملية.";
      return;
     }
