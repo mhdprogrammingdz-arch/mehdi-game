@@ -955,7 +955,17 @@ window.mehdiBrainCall=callBrain;
    }catch(error){photoStatus.textContent="تعذر حفظ الصورة: "+(error.message||"خطأ غير معروف");savePhotoButton.disabled=false;}
   });
  const profilePage=document.getElementById("player-profile-page");
- const openOwnProfile=()=>{if(activePlayer){profilePage.hidden=false;document.body.style.overflow="hidden";const state=readAvatarState(activePlayer);const gender=state.gender==="female"?"female":"male";window.__mehdiAvatarGender=gender;window.dispatchEvent(new CustomEvent("mehdi-avatar-gender",{detail:{gender}}));const equipped=avatarOutfits.find(x=>x.id===state.equipped)||avatarOutfits[0];window.dispatchEvent(new CustomEvent("mehdi-avatar-skin",{detail:{coat:equipped.coat,accent:equipped.accent,pants:equipped.pants,glow:equipped.glow,rarity:equipped.rarity,name:equipped.name}}));requestAnimationFrame(()=>window.dispatchEvent(new Event("resize")));}};
+ // The result celebration temporarily moves the 3D viewer out of the profile stage.
+ // Always put it back before opening the player profile so the stage cannot remain empty.
+ const restoreAvatarViewerToProfile=()=>{
+  const viewer=document.getElementById("avatar-3d-viewer");
+  const stage=document.querySelector("#player-profile-page .dance-stage");
+  if(!viewer||!stage)return;
+  if(viewer.parentElement!==stage)stage.append(viewer);
+  viewer.classList.add("active");
+  requestAnimationFrame(()=>window.dispatchEvent(new Event("resize")));
+ };
+ const openOwnProfile=()=>{if(activePlayer){restoreAvatarViewerToProfile();profilePage.hidden=false;document.body.style.overflow="hidden";const state=readAvatarState(activePlayer);const gender=state.gender==="female"?"female":"male";window.__mehdiAvatarGender=gender;window.dispatchEvent(new CustomEvent("mehdi-avatar-gender",{detail:{gender}}));const equipped=avatarOutfits.find(x=>x.id===state.equipped)||avatarOutfits[0];window.dispatchEvent(new CustomEvent("mehdi-avatar-skin",{detail:{coat:equipped.coat,accent:equipped.accent,pants:equipped.pants,glow:equipped.glow,rarity:equipped.rarity,name:equipped.name}}));requestAnimationFrame(()=>window.dispatchEvent(new Event("resize")));}};
  document.getElementById("open-player-profile").addEventListener("click",openOwnProfile);
  const mobileProfileButton=document.getElementById("open-player-profile-mobile");
  mobileProfileButton.addEventListener("click",()=>{document.getElementById("site-nav").classList.remove("open");document.getElementById("menu-toggle").setAttribute("aria-expanded","false");openOwnProfile();});
