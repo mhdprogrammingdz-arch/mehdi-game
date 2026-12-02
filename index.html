@@ -1050,8 +1050,29 @@ window.mehdiBrainCall=callBrain;
   const gems=Math.max(0,Number(rewards.gems)||0);
   document.getElementById("skin-gem-wallet").textContent="💎 "+gems.toLocaleString("ar");
   document.querySelectorAll("[data-skin-gender]").forEach(b=>b.classList.toggle("active",b.dataset.skinGender===gender));
+  let toolbar=document.getElementById("skins-store-toolbar");
+  if(!toolbar){
+   toolbar=document.createElement("div");toolbar.id="skins-store-toolbar";
+   toolbar.style.cssText="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0";
+   const search=document.createElement("input");search.id="skins-store-search";search.type="search";search.placeholder="ابحث عن سكن...";search.setAttribute("aria-label","ابحث عن سكن");
+   search.style.cssText="flex:1;min-width:150px;padding:10px;border:1px solid #315b40;border-radius:9px;background:#08140d;color:#eaffef;font:600 12px Cairo";
+   const sort=document.createElement("select");sort.id="skins-store-sort";sort.setAttribute("aria-label","ترتيب السكنات");
+   sort.style.cssText="min-width:145px;padding:10px;border:1px solid #315b40;border-radius:9px;background:#08140d;color:#eaffef;font:600 12px Cairo";
+   [["default","الترتيب الافتراضي"],["price-asc","الأقل سعرًا"],["price-desc","الأعلى سعرًا"],["rarity","حسب الندرة"],["owned","المملوكة أولاً"]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;sort.append(o)});
+   search.addEventListener("input",()=>renderSkinsStore(gender));sort.addEventListener("change",()=>renderSkinsStore(gender));
+   toolbar.append(search,sort);grid.parentNode.insertBefore(toolbar,grid);
+  }
+  const searchTerm=(document.getElementById("skins-store-search")?.value||"").trim().toLocaleLowerCase();
+  const sortMode=document.getElementById("skins-store-sort")?.value||"default";
+  let visibleSkins=premiumSkins.filter(x=>x.gender===gender&&x.name.toLocaleLowerCase().includes(searchTerm));
+  const rarityRank={"أساسي":1,"عادي":1,"نادر":2,"ملحمي":3,"أسطوري":4,"خرافي":5};
+  if(sortMode==="price-asc")visibleSkins.sort((a,b)=>a.price-b.price);
+  else if(sortMode==="price-desc")visibleSkins.sort((a,b)=>b.price-a.price);
+  else if(sortMode==="rarity")visibleSkins.sort((a,b)=>(rarityRank[b.rarity]||0)-(rarityRank[a.rarity]||0));
+  else if(sortMode==="owned")visibleSkins.sort((a,b)=>Number(state.owned.includes(b.id))-Number(state.owned.includes(a.id)));
   grid.replaceChildren();
-  premiumSkins.filter(x=>x.gender===gender).forEach(skin=>{
+  if(!visibleSkins.length){const empty=document.createElement("p");empty.textContent="لا توجد سكنات تطابق بحثك.";empty.style.cssText="grid-column:1/-1;text-align:center;color:#9aacc1;padding:18px";grid.append(empty)}
+  visibleSkins.forEach(skin=>{
    const card=document.createElement("article");card.className="skin-card";card.dataset.rarity=skin.rarity;
    const preview=document.createElement("div");preview.className="skin-card-preview";preview.innerHTML=avatarSvg(gender,skin);
    const title=document.createElement("strong");title.textContent=skin.name;
