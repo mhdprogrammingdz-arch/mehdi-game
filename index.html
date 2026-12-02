@@ -1073,7 +1073,7 @@ window.mehdiBrainCall=callBrain;
    const owned=state.owned.includes(x.id);
    if(filterMode==="owned")return owned;
    if(filterMode==="locked")return !owned;
-   if(filterMode==="affordable")return owned||gems>=x.price;
+   if(filterMode==="affordable")return !owned&&gems>=x.price;
    return true;
   });
   const rarityRank={"أساسي":1,"عادي":1,"نادر":2,"ملحمي":3,"أسطوري":4,"خرافي":5};
