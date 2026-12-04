@@ -556,7 +556,7 @@ input:focus,textarea:focus,select:focus{border-color:#39cf6b!important;box-shado
 /* Player dance stage and profile panel */
 .player-showcase{margin:18px 0 22px;padding:clamp(15px,3vw,24px);border:1px solid #2d7048;border-radius:20px;background:radial-gradient(ellipse at 50% 0%,#17472b66,transparent 58%),linear-gradient(145deg,#0a1d13,#07111b 78%);box-shadow:0 18px 50px #0005}
 .player-showcase-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}.player-showcase-head small,.showcase-player-heading small{color:#70e99b;font:700 10px 'Space Grotesk';letter-spacing:1.5px}.player-showcase-head h3{margin:3px 0;color:#e9fff0;font-size:20px}.player-showcase-head p{margin:0;color:#9bb6a4;font-size:11px}.player-showcase-live{color:#80f0a2;font-size:11px;border:1px solid #20f45f55;border-radius:20px;padding:6px 10px;white-space:nowrap}
-.player-showcase-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(260px,.85fr);gap:14px}.dance-stage{position:relative;height:420px;min-height:420px;overflow:hidden;border:1px solid #34734a;border-radius:16px;background:radial-gradient(ellipse at 50% 35%,#244a31,#08140e 72%)}.dance-stage .avatar-3d-viewer{display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:100%!important;visibility:visible!important;opacity:1!important}.avatar-fallback{position:absolute;inset:0;z-index:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:radial-gradient(ellipse at 50% 35%,#254b32,#050b07 75%);color:#a8eeb9;font:700 11px Cairo}.avatar-fallback svg{height:88%;width:min(78%,260px);filter:drop-shadow(0 10px 22px #000b)}.avatar-fallback span{position:absolute;bottom:12px;text-shadow:0 2px 8px #000}.avatar-3d-viewer.model-loaded .avatar-fallback{display:none}.dance-stage .avatar-3d-viewer canvas{position:absolute!important;inset:0;width:100%!important;height:100%!important;display:block!important;z-index:1}.dance-stage-label,.dance-stage-foot{position:absolute;z-index:5;left:12px;right:12px;text-align:center;color:#d8ffe3;font-size:11px;text-shadow:0 2px 7px #000;pointer-events:none}.dance-stage-label{top:12px}.dance-stage-foot{bottom:10px;color:#a8c8b2}.player-showcase-profile{padding:16px;border:1px solid #28543a;border-radius:16px;background:#07140e}.showcase-player-heading{display:flex;align-items:center;gap:12px;margin-bottom:16px}.showcase-player-avatar{width:86px;height:86px;display:grid;place-items:center;flex:0 0 86px;border:1px solid #287647;border-radius:50%;background:#0c2416;overflow:hidden}.showcase-player-heading h4{margin:4px 0;color:#f0fff4;font-size:18px}.showcase-player-state{color:#8ee5a5;font-size:10px}.player-showcase-profile .profile-photo-editor{margin:0!important;padding:12px!important;display:grid!important;gap:10px!important}.player-showcase-profile .profile-photo-editor>div:first-child{display:none}.player-showcase-profile .profile-photo-editor>div:last-child{display:grid;gap:9px}.player-showcase-profile .profile-photo-editor strong{color:#eaffef}.player-showcase-profile .profile-photo-editor .btn{font-size:11px}
+.player-showcase-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(260px,.85fr);gap:14px}.dance-stage{position:relative;height:420px;min-height:420px;overflow:hidden;border:1px solid #34734a;border-radius:16px;background:radial-gradient(ellipse at 50% 35%,#244a31,#08140e 72%)}.dance-stage .avatar-3d-viewer{display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:100%!important;visibility:visible!important;opacity:1!important}.avatar-fallback{position:absolute;inset:0;z-index:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:radial-gradient(ellipse at 50% 35%,#254b32,#050b07 75%);color:#a8eeb9;font:700 11px Cairo}.avatar-fallback svg{height:88%;width:min(78%,260px);filter:drop-shadow(0 10px 22px #000b)}.avatar-fallback span{position:absolute;bottom:12px;text-shadow:0 2px 8px #000}.avatar-3d-viewer.model-loaded .avatar-fallback{display:none}.dance-stage .avatar-3d-viewer canvas{position:absolute!important;inset:0;width:100%!important;height:100%!important;display:block!important;z-index:1;opacity:0;transition:opacity .25s ease}.dance-stage .avatar-3d-viewer.model-loaded canvas{opacity:1}.dance-stage-label,.dance-stage-foot{position:absolute;z-index:5;left:12px;right:12px;text-align:center;color:#d8ffe3;font-size:11px;text-shadow:0 2px 7px #000;pointer-events:none}.dance-stage-label{top:12px}.dance-stage-foot{bottom:10px;color:#a8c8b2}.player-showcase-profile{padding:16px;border:1px solid #28543a;border-radius:16px;background:#07140e}.showcase-player-heading{display:flex;align-items:center;gap:12px;margin-bottom:16px}.showcase-player-avatar{width:86px;height:86px;display:grid;place-items:center;flex:0 0 86px;border:1px solid #287647;border-radius:50%;background:#0c2416;overflow:hidden}.showcase-player-heading h4{margin:4px 0;color:#f0fff4;font-size:18px}.showcase-player-state{color:#8ee5a5;font-size:10px}.player-showcase-profile .profile-photo-editor{margin:0!important;padding:12px!important;display:grid!important;gap:10px!important}.player-showcase-profile .profile-photo-editor>div:first-child{display:none}.player-showcase-profile .profile-photo-editor>div:last-child{display:grid;gap:9px}.player-showcase-profile .profile-photo-editor strong{color:#eaffef}.player-showcase-profile .profile-photo-editor .btn{font-size:11px}
 @media(max-width:700px){.player-showcase-grid{grid-template-columns:1fr}.dance-stage{height:370px;min-height:370px}.player-showcase-profile{padding:12px}}
 </style></head>
 <body>
@@ -924,6 +924,7 @@ window.mehdiBrainCall=callBrain;
    document.querySelectorAll("[data-avatar-gender]").forEach(item=>{item.classList.toggle("active",item===button);item.setAttribute("aria-pressed",item===button?"true":"false")});
    const s=document.getElementById("avatar-gender-status");if(s)s.textContent=gender==="male"?"تم اختيار شخصية الذكر وحفظها.":"تم اختيار شخصية الأنثى وحفظها.";
    updateProfileCharacterMini();
+   window.__mehdiAvatarGender=gender;
    window.dispatchEvent(new CustomEvent("mehdi-avatar-gender",{detail:{gender}}));
    const equipped=avatarOutfits.find(x=>x.id===state.equipped)||avatarOutfits[0];window.dispatchEvent(new CustomEvent("mehdi-avatar-skin",{detail:{coat:equipped.coat,accent:equipped.accent,pants:equipped.pants,glow:equipped.glow,rarity:equipped.rarity,name:equipped.name}}));
   }));
@@ -1203,6 +1204,7 @@ window.mehdiBrainCall=callBrain;
   if(name)name.textContent=player.nickname||"ملف اللاعب";
   const state=readAvatarState(player);
   const skinGender=state.gender||"male";
+  window.__mehdiAvatarGender=skinGender;
   window.dispatchEvent(new CustomEvent("mehdi-avatar-gender",{detail:{gender:skinGender}}));
   const equipped=avatarOutfits.find(x=>x.id===state.equipped)||avatarOutfits[0];window.dispatchEvent(new CustomEvent("mehdi-avatar-skin",{detail:{coat:equipped.coat,accent:equipped.accent,pants:equipped.pants,glow:equipped.glow,rarity:equipped.rarity,name:equipped.name}}));
   document.querySelectorAll("[data-avatar-gender]").forEach(button=>{button.classList.toggle("active",button.dataset.avatarGender===state.gender);button.setAttribute("aria-pressed",button.dataset.avatarGender===state.gender?"true":"false")});
@@ -1453,7 +1455,7 @@ window.mehdiBrainCall=callBrain;
    const danceStage=document.querySelector(".dance-stage");
    const qualifies=total>0&&score>total*0.5&&score<=total;
    danceCelebration.hidden=!qualifies;
-   if(qualifies&&danceViewer&&danceMount){const avatarState=activePlayer?readAvatarState(activePlayer):{gender:null};const chosenGender=avatarState.gender==="female"?"female":"male";danceMount.append(danceViewer);danceViewer.classList.add("active");window.dispatchEvent(new CustomEvent("mehdi-avatar-gender",{detail:{gender:chosenGender}}));window.dispatchEvent(new Event("resize"));}
+   if(qualifies&&danceViewer&&danceMount){const avatarState=activePlayer?readAvatarState(activePlayer):{gender:null};const chosenGender=avatarState.gender==="female"?"female":"male";danceMount.append(danceViewer);danceViewer.classList.add("active");window.__mehdiAvatarGender=chosenGender;window.dispatchEvent(new CustomEvent("mehdi-avatar-gender",{detail:{gender:chosenGender}}));window.dispatchEvent(new Event("resize"));}
 
    const rewardImage=document.getElementById("brain-reward-image");
    // Show exactly one original result image for each score range: 0–4, exactly 5, or 6–10.
@@ -1772,13 +1774,13 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
   const fitModel=(obj,animations=[])=>{
    if(token!==loadToken)return;
    model=obj;
-   host.classList.add('model-loaded');
    const box=new THREE.Box3().setFromObject(obj),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
-   if(!isFinite(size.y)||size.y<=0){status.textContent='تعذر قراءة أبعاد النموذج.';loadedGender=null;return;}
+   if(!isFinite(size.y)||size.y<=0){host.classList.remove('model-loaded');status.textContent='تعذر قراءة أبعاد النموذج؛ بقي العرض الاحتياطي ظاهراً.';loadedGender=null;return;}
    obj.scale.setScalar(1.7/size.y);
    obj.position.set(-center.x*obj.scale.x,-box.min.y*obj.scale.y,-center.z*obj.scale.z);
    obj.traverse(n=>{if(n.isMesh){n.castShadow=true;n.receiveShadow=true;if(n.material){n.material.side=THREE.DoubleSide;if('roughness' in n.material)n.material.roughness=Math.max(.42,n.material.roughness||.7);}}});
    scene.add(obj);
+   host.classList.add('model-loaded');
    applySkinToModel();
    if(animations.length){
     mixer=new THREE.AnimationMixer(obj);
